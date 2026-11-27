@@ -24,6 +24,10 @@ Die Galerie zeigt alle 13 Displayseiten mit Beispieldaten. Die Router-Seite verw
 | **Schrift** | |
 | ![Schriftauswahl mit Vorschau und Speichertaste](docs/images/fonts.png) | |
 
+### LuCI → System → Display
+
+![LuCI-Display-Einstellungen mit den Reitern Anzeige, Ruhezustand, PIN-Sperre, Wetter und Seiten](docs/images/luci-display.jpg)
+
 ## Funktionen
 
 - **UPLINK** zeigt Download und Upload von `pppoe-wan` in Mbit/s, den Verlauf und die Höchstwerte der letzten fünf Minuten.
@@ -32,6 +36,10 @@ Die Galerie zeigt alle 13 Displayseiten mit Beispieldaten. Die Router-Seite verw
 - **LuCI → System → Display** bietet Seitenauswahl, Hintergrund, Helligkeit, Wetterort, Ruhezustand und eine optionale sechsstellige Display-PIN.
 - **Seitennavigation** erfolgt durch waagerechtes Wischen. Bei ausgeschalteter Wisch-Navigation erscheinen Tasten für die vorherige und nächste Seite.
 - **Separates WPS-Extra** ergänzt die Displaytaste um die Routerbefehle `wps24` und `wps5` sowie eine eigene LuCI-Seite mit WPS-Status, Start und Stopp. [WPS-Extra](extras/wps/README.md)
+
+## Installation und Deinstallation
+
+Die Skripte wurden lokal in einer ARM64-Testumgebung geprüft. [Anleitung für Installation und Deinstallation](BUILD.md#installation-und-deinstallation)
 
 ## Zur GL.iNet-Originalanzeige zurück
 
