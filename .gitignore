@@ -1,0 +1,9 @@
+/.DS_Store
+/build/
+__pycache__/
+.zig-cache/
+.zig-global/
+.zig-local/
+node_modules/
+*.so
+*.rgb565

@@ -1,0 +1,5 @@
+#!/bin/sh
+echo "Starte WPS auf 2,4 GHz ..."
+ubus call hostapd.ra0 wps_start '{}'
+echo "=== WPS-Status ==="
+ubus call hostapd.ra0 wps_status '{}'

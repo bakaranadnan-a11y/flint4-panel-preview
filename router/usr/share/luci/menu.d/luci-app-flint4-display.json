@@ -1,0 +1,13 @@
+{
+	"admin/system/flint4_display": {
+		"title": "Display",
+		"order": 85,
+		"action": {
+			"type": "view",
+			"path": "system/flint4-display"
+		},
+		"depends": {
+			"acl": [ "luci-app-flint4-display" ]
+		}
+	}
+}

@@ -1,0 +1,10 @@
+#!/bin/sh
+
+echo "Starte WPS auf 5 GHz ..."
+
+if ubus call hostapd.rai0 wps_start '{}'; then
+    ubus call hostapd.rai0 wps_status '{}'
+else
+    echo "FEHLER: WPS konnte nicht gestartet werden"
+    exit 1
+fi

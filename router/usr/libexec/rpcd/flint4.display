@@ -1,0 +1,197 @@
+#!/usr/bin/ucode
+'use strict';
+
+import * as fs from 'fs';
+import * as uci from 'uci';
+import * as ubus from 'ubus';
+import { CONFIG, SECTION, read_brightness, read_settings, validate_settings } from '/usr/share/flint4-panel-live/shared/display-settings.uc';
+import { PIN_OPTION, create_pin_hash, read_pin_hash, valid_pin } from '/usr/share/flint4-panel-live/shared/panel-pin-store.uc';
+
+const CONFIG_FILE = '/etc/config/' + CONFIG;
+const LOCK = '/var/lock/flint4-display.lock';
+const INIT = '/etc/init.d/flint4-panel-live';
+const CACHE = '/tmp/flint4-panel-weather.json';
+
+function current_settings(cursor) {
+	let values = read_settings(cursor);
+	let percent = read_brightness(fs)?.percent;
+	values.brightness ??= sprintf('%d', percent >= 10 && percent <= 100 ? percent : 100);
+	values.pin_enabled = read_pin_hash(cursor) == null ? '0' : '1';
+	return values;
+}
+
+function service(bus) {
+	return bus.call('service', 'list', { name: CONFIG })?.[CONFIG]?.instances;
+}
+
+function live_ready(instances) {
+	let pid = instances?.display?.pid;
+	if (type(pid) != 'int' || pid <= 1) return false;
+	for (let fd in fs.glob(sprintf('/proc/%d/fd/*', pid)) ?? []) {
+		if (fs.readlink(fd) == '/dev/fb0') return true;
+	}
+	return false;
+}
+
+function stop_live(instances) {
+	let display = instances?.display?.pid;
+	let weather = instances?.weather?.pid;
+	if (system([ INIT, 'stop' ], 2000) != 0) return false;
+	for (let i = 0; i < 50; i++) {
+		if (!fs.stat('/proc/' + display) && !fs.stat('/proc/' + weather)) return true;
+		sleep(50);
+	}
+	return false;
+}
+
+function start_live(bus) {
+	if (system([ INIT, 'start' ], 2000) != 0) return false;
+	for (let i = 0; i < 60; i++) {
+		if (live_ready(service(bus))) return true;
+		sleep(50);
+	}
+	return false;
+}
+
+function settings_input(input, current) {
+	if (type(input?.changes) == 'object')
+		return { ...current, ...input.changes };
+	if (type(input?.pages) != 'array' || !length(input.pages))
+		return input;
+
+	// LuCI tabs opened before this update submit their entire saved snapshot.
+	// Preserve editor pages added on the router since such a tab was opened.
+	let pages = [ ...input.pages ];
+	for (let name in [ 'colours', 'fonts' ]) {
+		if (index(current.pages, name) >= 0 && index(pages, name) < 0)
+			push(pages, name);
+	}
+	return { ...input, pages };
+}
+
+function apply_settings(input) {
+	let old_cursor = uci.cursor();
+	let old_values = current_settings(old_cursor);
+	input = settings_input(input, old_values);
+	let values = validate_settings(input, old_values);
+	if (!values) return { status: 'invalid' };
+	let old_hash = read_pin_hash(old_cursor);
+	let new_hash = old_hash;
+	let pin_action = input.pin_action ?? 'keep';
+	if (pin_action == 'set') {
+		if (!valid_pin(input.new_pin) || input.new_pin != input.confirm_pin)
+			return { status: 'pin_invalid' };
+		new_hash = create_pin_hash(input.new_pin);
+		if (!new_hash) return { status: 'save_failed' };
+	} else if (pin_action == 'remove') {
+		new_hash = null;
+	} else if (pin_action != 'keep') {
+		return { status: 'pin_invalid' };
+	}
+	let reply_values = { ...values, pin_enabled: new_hash == null ? '0' : '1' };
+	if (old_hash == new_hash && sprintf('%J', old_values) == sprintf('%J', reply_values))
+		return { status: 'ok', settings: reply_values };
+
+	let bus = ubus.connect(null, 1);
+	let instances = service(bus);
+	if (ubus.error(true) != null) die('service list');
+	let running = live_ready(instances);
+	if (instances?.display && !running) return { status: 'busy' };
+	let new_weather = values.latitude != old_values.latitude || values.longitude != old_values.longitude;
+	let result, restored = true;
+	let directory, restore_config, restore_service, previous_cache;
+	try {
+		directory = fs.mkdtemp('/etc/config/.flint4-display-XXXXXX');
+		if (!directory || !fs.mkdir(directory + '/uci', 0o700)) die('temporary directory');
+		let before = fs.readfile(CONFIG_FILE);
+		let mode = fs.stat(CONFIG_FILE)?.mode;
+		if (!before || mode == null || fs.writefile(directory + '/config', before) != length(before) ||
+		    !fs.chmod(directory + '/config', mode & 0o777)) die('backup');
+
+		if (running) {
+			restore_service = true;
+			if (!stop_live(instances)) die('stop');
+		}
+		if (new_weather && fs.stat(CACHE)) {
+			// Keep the previous data available for rollback. Both paths are in /tmp.
+			previous_cache = CACHE + '.previous';
+			if (!fs.rename(CACHE, previous_cache)) {
+				previous_cache = null;
+				die('weather');
+			}
+		}
+
+		let cursor = uci.cursor('/etc/config', directory + '/uci');
+		for (let key in keys(values)) {
+			if (!cursor.set(CONFIG, SECTION, key, values[key])) die('set');
+		}
+		if (old_hash != new_hash) {
+			if (new_hash != null) {
+				if (!cursor.set(CONFIG, SECTION, PIN_OPTION, new_hash)) die('set PIN');
+			} else if (!cursor.delete(CONFIG, SECTION, PIN_OPTION)) {
+				die('remove PIN');
+			}
+		}
+		restore_config = true;
+		if (!cursor.commit(CONFIG)) die('commit');
+		if (new_hash != null && !fs.chmod(CONFIG_FILE, 0o600)) die('PIN permissions');
+		if (running && !start_live(bus)) die('start');
+		if (previous_cache) fs.unlink(previous_cache);
+		result = { status: 'ok', settings: reply_values };
+	} catch (error) {
+		if (restore_service) stop_live(service(bus));
+		restored = !restore_config || fs.rename(directory + '/config', CONFIG_FILE);
+		if (previous_cache) fs.rename(previous_cache, CACHE);
+		let restarted = !restore_service || start_live(bus);
+		result = { status: restored && restarted ? 'save_failed' : 'restore_failed' };
+	}
+	if (directory) {
+		fs.unlink(directory + '/uci/' + CONFIG);
+		fs.rmdir(directory + '/uci');
+		if (restored) {
+			fs.unlink(directory + '/config');
+			fs.rmdir(directory);
+		}
+	}
+	return result;
+}
+
+function save_settings(input) {
+	let lock = fs.open(LOCK, 'a+e', 0o600);
+	if (!lock || !lock.lock('xn')) {
+		lock?.close();
+		return { status: 'busy' };
+	}
+	let reply;
+	try {
+		reply = apply_settings(input);
+	} catch (error) {
+		reply = { status: 'save_failed' };
+	}
+	lock.close();
+	return reply;
+}
+
+function request() {
+	let input = fs.open('/dev/stdin', 'r');
+	let raw = input?.read(8193);
+	input?.close();
+	if (type(raw) != 'string' || length(raw) > 8192) return null;
+	let payload = json(raw);
+	return type(payload?.settings) == 'string' ? json(payload.settings) : null;
+}
+
+if (ARGV[0] == 'list') {
+	print('{"get":{},"save":{"settings":""}}');
+} else if (ARGV[0] == 'call') {
+	let reply = { status: 'invalid' };
+	try {
+		if (ARGV[1] == 'get') reply = { status: 'ok', settings: current_settings(uci.cursor()) };
+		if (ARGV[1] == 'save') reply = save_settings(request());
+	} catch (error) {
+		reply = { status: ARGV[1] == 'get' ? 'unavailable' : 'invalid' };
+	}
+	print(sprintf('%J', reply));
+} else {
+	exit(1);
+}

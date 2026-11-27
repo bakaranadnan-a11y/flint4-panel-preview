@@ -1,0 +1,13 @@
+{
+  "admin/system/wps-control": {
+    "title": "WPS-Steuerung",
+    "order": 85,
+    "action": {
+      "type": "view",
+      "path": "system/wps_control"
+    },
+    "depends": {
+      "acl": ["luci-app-wps-control"]
+    }
+  }
+}

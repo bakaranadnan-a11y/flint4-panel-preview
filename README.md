@@ -1,2 +1,65 @@
 # flint4-panel
-Alternative Touchscreen-Anzeige für den GL.iNet Flint 4 (GL-BE14000).
+
+Eine alternative Touchscreen-Anzeige für den GL.iNet Flint 4 (GL-BE14000) mit GL.iNet-Firmware. Die inoffizielle Weiterentwicklung von `glinet-panel-ui` nutzt den eingebauten Bildschirm über `/dev/fb0` und kann per Wischgeste zur GL.iNet-Originalanzeige wechseln.
+
+## Vorschau
+
+Die Galerie zeigt alle 13 Displayseiten mit Beispieldaten. Die Router-Seite verwendet IP-Adressen aus den für Dokumentation reservierten Bereichen.
+
+| UPLINK | Wetter |
+| --- | --- |
+| ![UPLINK mit Download, Upload, Verlauf und Spitzenwerten](docs/images/uplink.png) | ![Wetteransicht mit Wolkensymbol für Berlin](docs/images/weather.png) |
+| **WLAN und WPS** | **WLAN-QR-Codes** |
+| ![WLAN-Übersicht mit WPS-Taste](docs/images/wifi.png) | ![WLAN-Auswahl für QR-Codes](docs/images/qrcodes.png) |
+| **Verbundene Geräte** | **Schnittstellen** |
+| ![Liste verbundener Geräte](docs/images/clients.png) | ![Aktive und inaktive Netzwerkschnittstellen](docs/images/interfaces.png) |
+| **Netzwerkbuchsen** | **System** |
+| ![Netzwerkbuchsen mit Verbindungsstatus](docs/images/ports.png) | ![System mit CPU, RAM, Speicher und Temperatur](docs/images/system.png) |
+| **Router** | **Helligkeit** |
+| ![Router mit LAN-IP, WAN-IP und Laufzeit](docs/images/router.png) | ![Helligkeitsanzeige mit Minus- und Plus-Taste](docs/images/brightness.png) |
+| **Neustart** | **Farben** |
+| ![Neustartseite mit Schaltfläche](docs/images/reboot.png) | ![Farbauswahl mit Palettenvorschau und Speichertaste](docs/images/colours.png) |
+| **Schrift** | |
+| ![Schriftauswahl mit Vorschau und Speichertaste](docs/images/fonts.png) | |
+
+## Funktionen
+
+- **UPLINK** zeigt Download und Upload von `pppoe-wan` in Mbit/s, den Verlauf und die Höchstwerte der letzten fünf Minuten.
+- **System und Router** zeigen CPU, RAM, Speicher und Temperatur sowie LAN-IP, öffentliche PPPoE-IPv4 und Laufzeit. Weitere Seiten zeigen Wetter, WLAN, WLAN-QR-Codes, verbundene Geräte, Schnittstellen und Ports.
+- **Bedienung am Gerät** umfasst Helligkeit, Farben, Schrift, WPS und eine Neustartseite. Über die Seiten für Farben und Schrift lassen sich Änderungen direkt speichern.
+- **LuCI → System → Display** bietet Seitenauswahl, Hintergrund, Helligkeit, Wetterort, Ruhezustand und eine optionale sechsstellige Display-PIN.
+- **Seitennavigation** erfolgt durch waagerechtes Wischen. Bei ausgeschalteter Wisch-Navigation erscheinen Tasten für die vorherige und nächste Seite.
+- **Separates WPS-Extra** ergänzt die Displaytaste um die Routerbefehle `wps24` und `wps5` sowie eine eigene LuCI-Seite mit WPS-Status, Start und Stopp. [WPS-Extra](extras/wps/README.md)
+
+## Zur GL.iNet-Originalanzeige zurück
+
+Bei eingerichteter Live-Anzeige ist der Rückweg zur Originalanzeige jederzeit möglich. Am **Display** genügt ein einzelner senkrechter Wisch vom oberen oder unteren Rand über die Mitte. Bei aktiver PIN-Sperre zuerst die Live-Anzeige entsperren. Die Geste wechselt die laufende Anzeige.
+
+Für die dauerhafte Rückkehr am **Router** als `root` über SSH ausführen. Das geht auch bei dunklem Display oder ausgefallenem Touchscreen.
+
+```sh
+flint4-display original
+```
+
+Der Befehl startet die GL.iNet-Originalanzeige (`gl_screen`) und richtet sie für den Autostart ein. `flint4-display status` zeigt an, welche Anzeige läuft und welche beim Neustart startet.
+
+## Getesteter Stand
+
+Die Live-Anzeige wurde auf einem **Flint 4 (GL-BE14000)** mit **GL.iNet 4.11.0 beta6**, Firmware-Revision `r32295+917-c25265953b`, Kernel `6.12.94` und ARM64 erprobt. Die Startprüfung erwartet genau diesen Stand. Andere GL.iNet-Firmwarestände und der offizielle OpenWrt-Snapshot sind ungeprüft. Die WAN-Raten und die öffentliche WAN-IP setzen eine aktive Verbindung über `pppoe-wan` voraus.
+
+`v0.1.0-preview.1` ist eine Quellcode-Preview für GitHub. Sie enthält die Ressourcen, Router-Dienstdateien und die Anleitung zum Bauen und Rendern auf einem Mac. Der zusammengeführte Quellstand wurde lokal gebaut und gerendert. Eine frische Installation des Gesamtpakets auf einem Router steht noch aus. [Build-Anleitung](BUILD.md)
+
+### Hardwaretest am 27. November 2026
+
+- **Display.** Die Preview lief rund zwölf Sekunden aus `/tmp`. Sie aktualisierte das Bild über `/dev/fb0` mit Live-Messwerten und öffnete das Touch-Eingabegerät. Alle elf auf dem Testgerät aktivierten Seiten ließen sich rendern. Der Selbsttest für Wischgesten und die Abfrage der Display-Einstellungen für LuCI waren erfolgreich.
+- **WPS auf 2,4 und 5 GHz.** `wps24` und `wps5` wurden nacheinander auf dem Gerät getestet. Beide Skripte öffneten das jeweilige Kopplungsfenster, und der Router meldete „Aktiv“. Der anschließende Stopp schloss das Fenster jeweils. Danach meldete der Router „Abgelaufen“.
+
+Nach dem Displaytest lief die zuvor eingerichtete Live-Anzeige wieder mit ihrer bisherigen Helligkeit und ihrem Autostart. Die Prüfsummen der kontrollierten Dateien und Einstellungen stimmten mit dem Ausgangszustand überein. Die temporären Testdateien wurden entfernt.
+
+Die Wetterseite sendet die Koordinaten und die Zeitzone des gewählten Orts an Open-Meteo und ruft damit die Wetterdaten ab. Die API liefert Daten unter CC BY 4.0. Das Projekt formatiert die Werte für das Display. Für den öffentlichen API-Zugang gelten die Nutzungsbedingungen von Open-Meteo. [Wetterdaten von Open-Meteo](https://open-meteo.com/) · [Nutzungsbedingungen](https://open-meteo.com/en/terms)
+
+## Lizenz und Danksagung
+
+Der Projektcode steht unter GPL-2.0-only. Das Original stammt aus `blogic/glinet-panel-ui` und verwendet die LVGL-Anbindung von John Crispin. Danke an „oli“ für die im Forum vorgestellte Idee einer eigenen LuCI-Displayseite. [Lizenz](LICENSE) · [Quellen und Lizenzhinweise](NOTICE.md)
+
+**Vantage** ist ein LuCI-Theme mit Dashboard von **anothaDev**. Das Design war das Vorbild für die UPLINK- und Systemseiten. [Vantage-Originalprojekt](https://github.com/anothaDev/luci-theme-vantage) · [Vantage-Fork von bakaranadnan-a11y](https://github.com/bakaranadnan-a11y/luci-theme-vantage)

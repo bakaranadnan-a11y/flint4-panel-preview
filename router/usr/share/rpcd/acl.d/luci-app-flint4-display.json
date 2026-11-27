@@ -1,0 +1,15 @@
+{
+	"luci-app-flint4-display": {
+		"description": "Configure the Flint 4 live display",
+		"read": {
+			"ubus": {
+				"flint4.display": [ "get" ]
+			}
+		},
+		"write": {
+			"ubus": {
+				"flint4.display": [ "save" ]
+			}
+		}
+	}
+}

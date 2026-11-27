@@ -1,0 +1,17 @@
+{
+  "luci-app-wps-control": {
+    "description": "WPS-Steuerung fuer ra0 und rai0",
+    "read": {
+      "ubus": {
+        "hostapd.ra0": ["wps_status"],
+        "hostapd.rai0": ["wps_status"]
+      }
+    },
+    "write": {
+      "ubus": {
+        "hostapd.ra0": ["wps_start", "wps_cancel"],
+        "hostapd.rai0": ["wps_start", "wps_cancel"]
+      }
+    }
+  }
+}
