@@ -1,0 +1,38 @@
+name: Frage oder Fehlermeldung
+description: Stelle eine Frage zu flint4-panel oder melde einen Fehler.
+body:
+  - type: markdown
+    attributes:
+      value: Bitte entferne Zugangsdaten, WLAN-Schlüssel und andere private Angaben aus Screenshots und Protokollen.
+  - type: dropdown
+    id: anliegen
+    attributes:
+      label: Art der Meldung
+      options:
+        - Frage
+        - Fehlermeldung
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmware
+      description: Gib die Firmware-Version und, falls bekannt, die Build-Nummer an.
+      placeholder: GL.iNet 4.11.0 beta6
+  - type: input
+    id: preview-version
+    attributes:
+      label: Preview-Version
+      placeholder: v0.1.0-preview.1
+  - type: textarea
+    id: beschreibung
+    attributes:
+      label: Frage oder Fehlerbeschreibung
+      description: Was möchtest du wissen? Bei einem Fehler beschreibe, was du erwartet hast und was passiert ist.
+  - type: textarea
+    id: schritte
+    attributes:
+      label: Schritte zum Fehler
+      description: Bei einer Fehlermeldung beschreibe Schritt für Schritt, wie sich der Fehler auslösen lässt.
+      placeholder: |
+        1. …
+        2. …
+        3. …
