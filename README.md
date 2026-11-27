@@ -2,6 +2,8 @@
 
 Eine alternative Touchscreen-Anzeige für den GL.iNet Flint 4 (GL-BE14000) mit GL.iNet-Firmware. Die inoffizielle Weiterentwicklung von `glinet-panel-ui` nutzt den eingebauten Bildschirm über `/dev/fb0` und kann per Wischgeste zur GL.iNet-Originalanzeige wechseln.
 
+[Frage stellen oder Fehler melden](https://github.com/bakaranadnan-a11y/flint4-panel/issues/new?template=frage-oder-fehler.yml)
+
 ## Vorschau
 
 Die Galerie zeigt alle 13 Displayseiten mit Beispieldaten. Die Router-Seite verwendet IP-Adressen aus den für Dokumentation reservierten Bereichen.
