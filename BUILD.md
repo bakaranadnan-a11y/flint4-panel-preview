@@ -41,7 +41,26 @@ zig cc -target aarch64-linux-musl -O2 -static native/tools/stop-original.c \
 
 Der Start auf dem Router setzt die ucode-Module `fs`, `uci` und `ubus`, Procd und die gerätespezifischen GL.iNet-Dienste voraus. Für Wetter sind `curl`, `jsonfilter` und das CA-Zertifikatspaket erforderlich. `sh /usr/share/flint4-panel-live/run.sh check` prüft auf dem **Router** das Modell, die Firmware, den Framebuffer, das Eingabegerät und das Laden des Moduls. Der Prüfmodus startet die Displayanzeige nicht.
 
-Die Datei `router/etc/config/flint4-panel-live` zeigt eine Ausgangskonfiguration mit Berlin als Beispielort. Eine bestehende Display-Konfiguration kann eine PIN-Einstellung enthalten. Bei späterer Installation oder Aktualisierung bleibt sie auf dem Gerät und wird aus einer Sicherung bei Bedarf separat wiederhergestellt.
+## Installation und Deinstallation
+
+Die Skripte wurden lokal in einer ARM64-Testumgebung geprüft. Die Prüfung auf einem echten Flint 4 steht noch aus. Die Installation setzt einen **Flint 4 (GL-BE14000)** mit der getesteten GL.iNet-Firmware und mit laufender Originalanzeige im Autostart voraus.
+
+Auf dem **Mac oder Linux-Entwicklungsrechner** zuerst die drei ARM64-Dateien aus dem vorherigen Abschnitt bauen. Für eine spätere Installation den Projektordner einschließlich `build/router/` auf den **Router** übertragen und dort per SSH als `root` im Projektordner ausführen.
+
+```sh
+sh install.sh --check
+sh install.sh
+```
+
+`--check` prüft das Gerät, das gebaute Modul und die Installationsziele in einem temporären Verzeichnis. Die Installation richtet die Live-Anzeige, Wischsteuerung und LuCI-Einstellungen ein und startet die Live-Anzeige mit Autostart. Bei einem Fehler versucht sie, den vorherigen Zustand wiederherzustellen. Bei bereits vorhandenen Display-Programmdateien bricht sie ab. Eine vorhandene gültige UCI-Konfiguration wird übernommen. Das separate WPS-Extra wird unabhängig verwaltet.
+
+Für eine spätere vollständige Deinstallation auf dem **Router** als `root` ausführen. Alternativ kann im übertragenen Projektordner `sh uninstall.sh` verwendet werden.
+
+```sh
+flint4-panel-uninstall
+```
+
+Die Deinstallation schaltet zuerst auf die GL.iNet-Originalanzeige zurück, prüft sie und aktiviert deren Autostart. Anschließend entfernt sie die für diese Installation erfassten Dateien und aktualisiert die LuCI-Einträge. Eine vorhandene oder angepasste Display-Konfiguration bleibt erhalten. Wenn die Originalanzeige nicht bestätigt werden kann, bleiben die Programmdateien für einen weiteren Versuch erhalten.
 
 ## Bilder neu erzeugen
 
