@@ -63,26 +63,26 @@ live_stopped() { [ -z "$(live_pids)" ]; }
 original_stopped() { ! stock_active; }
 
 start_original() {
-    timeout -k 1 7 "$live" stop >/dev/null 2>&1 || :
+    timeout -k 1 7 "$live" stop 9>&- >/dev/null 2>&1 || :
     wait_until live_stopped || return 1
     if ! original_ready; then
-        timeout -k 2 10 "$original" start || return 1
+        timeout -k 2 10 "$original" start 9>&- || return 1
     fi
     wait_until original_ready
 }
 
 check_live() {
-    timeout -k 1 7 /bin/sh "$bundle/run.sh" check
+    timeout -k 1 7 /bin/sh "$bundle/run.sh" check 9>&-
 }
 
 stop_original() {
     set -- $(pidof gl_screen 2>/dev/null)
     if [ "$#" -eq 0 ]; then return 0; fi
     if [ "$#" -eq 1 ] && [ -x "$fast_stop" ] &&
-       timeout -k 1 7 "$fast_stop" "$1"; then
+       timeout -k 1 7 "$fast_stop" "$1" 9>&-; then
         wait_until original_stopped
     else
-        timeout -k 1 7 "$original" stop || return 1
+        timeout -k 1 7 "$original" stop 9>&- || return 1
         wait_until original_stopped
     fi
 }
@@ -90,7 +90,7 @@ stop_original() {
 start_live() {
     stop_original || return 1
     if ! live_ready; then
-        timeout -k 1 7 "$live" start || return 1
+        timeout -k 1 7 "$live" start 9>&- || return 1
         wait_until live_ready || return 1
     fi
 }
