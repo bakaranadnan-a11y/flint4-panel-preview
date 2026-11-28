@@ -46,6 +46,13 @@ if [ -f "$state/services" ]; then
     rm -f "$state/services"
 fi
 
+# rc.common's disable only removes stop links with a two-digit priority.
+legacy_gesture_link=/etc/rc.d/K9flint4-panel-gesture
+if [ -L "$legacy_gesture_link" ] &&
+   [ "$(readlink "$legacy_gesture_link")" = "../init.d/${gesture##*/}" ]; then
+    rm -f "$legacy_gesture_link" || fail 'Der bisherige Autostart-Link des Gestendienstes konnte nicht entfernt werden.'
+fi
+
 remove_file() {
     local target="$1" parent
     rm -f "$target"

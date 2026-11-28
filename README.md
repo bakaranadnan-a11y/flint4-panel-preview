@@ -2,7 +2,7 @@
 
 Eine alternative Touchscreen-Anzeige für den GL.iNet Flint 4 (GL-BE14000) mit GL.iNet-Firmware. Die inoffizielle Weiterentwicklung von `glinet-panel-ui` nutzt den eingebauten Bildschirm über `/dev/fb0` und kann per Wischgeste zur GL.iNet-Originalanzeige wechseln.
 
-[Frage stellen oder Fehler melden](https://github.com/bakaranadnan-a11y/flint4-panel/issues/new?template=frage-oder-fehler.yml)
+[Frage stellen oder Fehler melden](https://github.com/bakaranadnan-a11y/flint4-panel-preview/issues/new?template=frage-oder-fehler.yml)
 
 ## Vorschau
 
@@ -39,7 +39,7 @@ Die Galerie zeigt alle 13 Displayseiten mit Beispieldaten. Die Router-Seite verw
 
 ## Installation und Deinstallation
 
-Die Skripte wurden lokal in einer ARM64-Testumgebung geprüft. [Anleitung für Installation und Deinstallation](BUILD.md#installation-und-deinstallation)
+Die Skripte wurden lokal in einer ARM64-Testumgebung und auf einem Flint 4 geprüft. Für die Installation müssen die drei ARM64-Dateien aus der Build-Anleitung gebaut werden. [Anleitung für Installation und Deinstallation](BUILD.md#installation-und-deinstallation)
 
 ## Zur GL.iNet-Originalanzeige zurück
 
@@ -55,9 +55,9 @@ Der Befehl startet die GL.iNet-Originalanzeige (`gl_screen`) und richtet sie fü
 
 ## Getesteter Stand
 
-Die Live-Anzeige wurde auf einem **Flint 4 (GL-BE14000)** mit **GL.iNet 4.11.0 beta6**, Firmware-Revision `r32295+917-c25265953b`, Kernel `6.12.94` und ARM64 erprobt. Die Startprüfung erwartet genau diesen Stand. Andere GL.iNet-Firmwarestände und der offizielle OpenWrt-Snapshot sind ungeprüft. Die WAN-Raten und die öffentliche WAN-IP setzen eine aktive Verbindung über `pppoe-wan` voraus.
+Die Live-Anzeige wurde auf einem **Flint 4 (GL-BE14000)** mit **GL.iNet 4.11.0 beta6**, Firmware-Build `r32295+917-c25265953b`, Kernel `6.12.94` und ARM64 erprobt. Die Startprüfung erwartet genau diesen Stand. Andere GL.iNet-Firmwarestände und der offizielle OpenWrt-Snapshot sind ungeprüft. Die WAN-Raten und die öffentliche WAN-IP setzen eine aktive Verbindung über `pppoe-wan` voraus.
 
-`v0.1.0-preview.1` ist eine Quellcode-Preview für GitHub. Sie enthält die Ressourcen, Router-Dienstdateien und die Anleitung zum Bauen und Rendern auf einem Mac. Der zusammengeführte Quellstand wurde lokal gebaut und gerendert. Eine frische Installation des Gesamtpakets auf einem Router steht noch aus. [Build-Anleitung](BUILD.md)
+`v0.1.0-preview.1` ist eine Quellcode-Preview. Das ZIP enthält die Ressourcen, Router-Dienstdateien, den Installer und den korrigierten Deinstaller. [Build-Anleitung für die ARM64-Dateien](BUILD.md)
 
 ### Hardwaretest am 27. November 2026
 
@@ -65,6 +65,12 @@ Die Live-Anzeige wurde auf einem **Flint 4 (GL-BE14000)** mit **GL.iNet 4.11.0 b
 - **WPS auf 2,4 und 5 GHz.** `wps24` und `wps5` wurden nacheinander auf dem Gerät getestet. Beide Skripte öffneten das jeweilige Kopplungsfenster, und der Router meldete „Aktiv“. Der anschließende Stopp schloss das Fenster jeweils. Danach meldete der Router „Abgelaufen“.
 
 Nach dem Displaytest lief die zuvor eingerichtete Live-Anzeige wieder mit ihrer bisherigen Helligkeit und ihrem Autostart. Die Prüfsummen der kontrollierten Dateien und Einstellungen stimmten mit dem Ausgangszustand überein. Die temporären Testdateien wurden entfernt.
+
+### Installation, Neustart und Deinstallation am 28. November 2026
+
+- **Installation und Neustart.** Der Installer übernahm die vorhandenen Display-Einstellungen. Nach einem vollständigen Router-Neustart starteten die Live-Anzeige und der Gestendienst automatisch. Die LuCI-Schnittstelle war wieder verfügbar.
+- **Deinstallation.** Beim ersten Test blieb ein alter Link des Gestendienstes zurück. Im Nachtest auf demselben Firmware-Build entfernte der korrigierte Deinstaller den einstelligen `K9`-Link und den zweistelligen `K09`-Link. Die GL.iNet-Originalanzeige lief wieder und ihr Autostart war aktiv. Der Nachtest lief ohne Router-Neustart.
+- **Wiederherstellung.** Die vorherige Live-Anzeige lief nach dem Nachtest wieder mit ihrer Helligkeit, Wischsteuerung und ihrem Autostart. Die Display-Einstellungen entsprachen per Prüfsumme dem Ausgangsstand. Die temporären Testdateien wurden entfernt.
 
 Die Wetterseite sendet die Koordinaten und die Zeitzone des gewählten Orts an Open-Meteo und ruft damit die Wetterdaten ab. Die API liefert Daten unter CC BY 4.0. Das Projekt formatiert die Werte für das Display. Für den öffentlichen API-Zugang gelten die Nutzungsbedingungen von Open-Meteo. [Wetterdaten von Open-Meteo](https://open-meteo.com/) · [Nutzungsbedingungen](https://open-meteo.com/en/terms)
 

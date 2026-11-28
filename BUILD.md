@@ -43,7 +43,7 @@ Der Start auf dem Router setzt die ucode-Module `fs`, `uci` und `ubus`, Procd un
 
 ## Installation und Deinstallation
 
-Die Skripte wurden lokal in einer ARM64-Testumgebung geprüft. Die Prüfung auf einem echten Flint 4 steht noch aus. Die Installation setzt einen **Flint 4 (GL-BE14000)** mit der getesteten GL.iNet-Firmware und mit laufender Originalanzeige im Autostart voraus.
+Die Skripte wurden lokal in einer ARM64-Testumgebung und auf einem Flint 4 geprüft. Die Installation setzt einen **Flint 4 (GL-BE14000)** mit der getesteten GL.iNet-Firmware und mit laufender Originalanzeige im Autostart voraus. [Firmware-Build und Testergebnisse](README.md#getesteter-stand)
 
 Auf dem **Mac oder Linux-Entwicklungsrechner** zuerst die drei ARM64-Dateien aus dem vorherigen Abschnitt bauen. Für eine spätere Installation den Projektordner einschließlich `build/router/` auf den **Router** übertragen und dort per SSH als `root` im Projektordner ausführen.
 
