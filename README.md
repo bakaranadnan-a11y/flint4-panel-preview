@@ -39,7 +39,27 @@ Die Galerie zeigt alle 13 Displayseiten mit Beispieldaten. Die Router-Seite verw
 
 ## Installation und Deinstallation
 
-Die Skripte wurden lokal in einer ARM64-Testumgebung und auf einem Flint 4 geprüft. Für die Installation müssen die drei ARM64-Dateien aus der Build-Anleitung gebaut werden. [Anleitung für Installation und Deinstallation](BUILD.md#installation-und-deinstallation)
+**Das ARM64-Installations-ZIP enthält die fertigen Programmdateien.** Es ist für den Flint 4 (GL-BE14000) mit **GL.iNet 4.11.0 beta6**, Build `r32295+917-c25265953b` und Kernel `6.12.94`, vorgesehen. Die GL.iNet-Originalanzeige muss laufen und für den Autostart aktiviert sein.
+
+1. **Am Rechner.** Lade `flint4-panel-v0.1.0-preview.2-Flint4-ARM64-Installationspaket.zip` unter **Assets** herunter. Entpacke es in deinen Download-Ordner. Dort liegt jetzt der Ordner `flint4-panel-install`. [Download auf GitHub](https://github.com/bakaranadnan-a11y/flint4-panel-preview/releases/tag/v0.1.0-preview.2)
+2. **Am Rechner.** Verbinde dich per WLAN oder LAN mit dem Flint 4. Öffne Terminal auf dem Mac oder Linux-PC oder PowerShell mit OpenSSH unter Windows. Führe die Befehle einzeln aus. Ersetze `192.168.8.1`, falls dein Router eine andere Adresse hat. Bei der Passwortabfrage verwendest du das Admin-Passwort des Routers. [SSH-Anleitung von GL.iNet](https://docs.gl-inet.com/router/en/4/tutorials/ssh_log_in_to_the_router/)
+
+   ```sh
+   cd "$HOME/Downloads"
+   scp -O -r ./flint4-panel-install root@192.168.8.1:/tmp/
+   ssh root@192.168.8.1
+   ```
+
+3. **Auf dem Flint 4.** Prüfe nach der SSH-Anmeldung, ob die Installation eingerichtet werden kann.
+
+   ```sh
+   cd /tmp/flint4-panel-install
+   sh install.sh --check
+   ```
+
+   Sobald **„Prüfung bestanden“** erscheint, führe `sh install.sh` aus. Die neue Anzeige startet automatisch. Ihre Einstellungen findest du unter **LuCI → System → Display**. Meldet die Prüfung einen anderen Firmware-Build oder bereits vorhandene Programmdateien, halte an und prüfe die Meldung.
+
+Über SSH entfernt `flint4-panel-uninstall` die Installation und stellt die GL.iNet-Originalanzeige mit Autostart wieder her. Eine vorhandene oder angepasste Display-Konfiguration bleibt dabei erhalten. [Aus dem Quellcode bauen](BUILD.md)
 
 ## Zur GL.iNet-Originalanzeige zurück
 
@@ -57,7 +77,7 @@ Der Befehl startet die GL.iNet-Originalanzeige (`gl_screen`) und richtet sie fü
 
 Die Live-Anzeige wurde auf einem **Flint 4 (GL-BE14000)** mit **GL.iNet 4.11.0 beta6**, Firmware-Build `r32295+917-c25265953b`, Kernel `6.12.94` und ARM64 erprobt. Die Startprüfung erwartet genau diesen Stand. Andere GL.iNet-Firmwarestände und der offizielle OpenWrt-Snapshot sind ungeprüft. Die WAN-Raten und die öffentliche WAN-IP setzen eine aktive Verbindung über `pppoe-wan` voraus.
 
-`v0.1.0-preview.1` ist eine Quellcode-Preview. Das ZIP enthält die Ressourcen, Router-Dienstdateien, den Installer und den korrigierten Deinstaller. [Build-Anleitung für die ARM64-Dateien](BUILD.md)
+`v0.1.0-preview.2` ergänzt den geprüften Programmstand um ein Installations-ZIP mit fertigen ARM64-Dateien. Das entpackte Paket wurde in einer lokalen ARM64-Testumgebung installiert und deinstalliert. [Build-Anleitung für die ARM64-Dateien](BUILD.md)
 
 ### Hardwaretest am 27. November 2026
 
