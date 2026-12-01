@@ -1,48 +1,52 @@
 # flint4-panel
 
-Eine alternative Touchscreen-Anzeige für den GL.iNet Flint 4 (GL-BE14000) mit GL.iNet-Firmware. Die inoffizielle Weiterentwicklung von `glinet-panel-ui` nutzt den eingebauten Bildschirm über `/dev/fb0` und kann per Wischgeste zur GL.iNet-Originalanzeige wechseln.
+An alternative touchscreen interface for the GL.iNet Flint 4 (GL-BE14000) running GL.iNet firmware. This unofficial adaptation of `glinet-panel-ui` uses the built-in screen through `/dev/fb0`. A vertical swipe switches back to the original GL.iNet display.
 
-[Frage stellen oder Fehler melden](https://github.com/bakaranadnan-a11y/flint4-panel-preview/issues/new?template=frage-oder-fehler.yml)
+[Ask a question or report a bug](https://github.com/bakaranadnan-a11y/flint4-panel-preview/issues/new?template=frage-oder-fehler.yml)
 
-## Vorschau
+<a name="vorschau"></a>
 
-Die Galerie zeigt alle 13 Displayseiten mit Beispieldaten. Die Router-Seite verwendet IP-Adressen aus den für Dokumentation reservierten Bereichen.
+## Screenshots
 
-| UPLINK | Wetter |
+The gallery shows all 13 touchscreen pages with sample data. The Router page uses IP addresses reserved for documentation.
+
+| UPLINK | Weather |
 | --- | --- |
-| ![UPLINK mit Download, Upload, Verlauf und Spitzenwerten](docs/images/uplink.png) | ![Wetteransicht mit Wolkensymbol für Berlin](docs/images/weather.png) |
-| **WLAN und WPS** | **WLAN-QR-Codes** |
-| ![WLAN-Übersicht mit WPS-Taste](docs/images/wifi.png) | ![WLAN-Auswahl für QR-Codes](docs/images/qrcodes.png) |
-| **Verbundene Geräte** | **Schnittstellen** |
-| ![Liste verbundener Geräte](docs/images/clients.png) | ![Aktive und inaktive Netzwerkschnittstellen](docs/images/interfaces.png) |
-| **Netzwerkbuchsen** | **System** |
-| ![Netzwerkbuchsen mit Verbindungsstatus](docs/images/ports.png) | ![System mit CPU, RAM, Speicher und Temperatur](docs/images/system.png) |
-| **Router** | **Helligkeit** |
-| ![Router mit LAN-IP, WAN-IP und Laufzeit](docs/images/router.png) | ![Helligkeitsanzeige mit Minus- und Plus-Taste](docs/images/brightness.png) |
-| **Neustart** | **Farben** |
-| ![Neustartseite mit Schaltfläche](docs/images/reboot.png) | ![Farbauswahl mit Palettenvorschau und Speichertaste](docs/images/colours.png) |
-| **Schrift** | |
-| ![Schriftauswahl mit Vorschau und Speichertaste](docs/images/fonts.png) | |
+| ![UPLINK with download and upload rates, history, and peaks](docs/images/uplink.png) | ![Weather in Berlin with a cloudy icon](docs/images/weather.png) |
+| **Wi-Fi and WPS** | **Wi-Fi QR codes** |
+| ![Wi-Fi overview with a WPS button](docs/images/wifi.png) | ![Wi-Fi network selection for QR codes](docs/images/qrcodes.png) |
+| **Connected devices** | **Interfaces** |
+| ![List of connected devices](docs/images/clients.png) | ![Active and inactive network interfaces](docs/images/interfaces.png) |
+| **Ethernet ports** | **System** |
+| ![Ethernet ports and their link status](docs/images/ports.png) | ![System page with CPU, RAM, storage, and temperature](docs/images/system.png) |
+| **Router** | **Brightness** |
+| ![Router page with LAN IP, WAN IP, and uptime](docs/images/router.png) | ![Brightness controls with minus and plus buttons](docs/images/brightness.png) |
+| **Reboot** | **Colours** |
+| ![Reboot page with a reboot button](docs/images/reboot.png) | ![Colour selection with a palette preview and Save button](docs/images/colours.png) |
+| **Fonts** | |
+| ![Font selection with a preview and Save button](docs/images/fonts.png) | |
 
 ### LuCI → System → Display
 
-![LuCI-Display-Einstellungen mit den Reitern Anzeige, Ruhezustand, PIN-Sperre, Wetter und Seiten](docs/images/luci-display.jpg)
+![LuCI display settings with tabs for display, idle mode, PIN lock, weather, and pages](docs/images/luci-display.jpg)
 
-## Funktionen
+## Features
 
-- **UPLINK** zeigt Download und Upload von `pppoe-wan` in Mbit/s, den Verlauf und die Höchstwerte der letzten fünf Minuten.
-- **System und Router** zeigen CPU, RAM, Speicher und Temperatur sowie LAN-IP, öffentliche PPPoE-IPv4 und Laufzeit. Weitere Seiten zeigen Wetter, WLAN, WLAN-QR-Codes, verbundene Geräte, Schnittstellen und Ports.
-- **Bedienung am Gerät** umfasst Helligkeit, Farben, Schrift, WPS und eine Neustartseite. Über die Seiten für Farben und Schrift lassen sich Änderungen direkt speichern.
-- **LuCI → System → Display** bietet Seitenauswahl, Hintergrund, Helligkeit, Wetterort, Ruhezustand und eine optionale sechsstellige Display-PIN.
-- **Seitennavigation** erfolgt durch waagerechtes Wischen. Bei ausgeschalteter Wisch-Navigation erscheinen Tasten für die vorherige und nächste Seite.
-- **Separates WPS-Extra** ergänzt die Displaytaste um die Routerbefehle `wps24` und `wps5` sowie eine eigene LuCI-Seite mit WPS-Status, Start und Stopp. [WPS-Extra](extras/wps/README.md)
+- **UPLINK** shows download and upload rates on `pppoe-wan` in Mbit/s, along with the last five minutes of traffic history and peak rates.
+- **System and Router** show CPU, RAM, storage, temperature, LAN IP, public PPPoE IPv4 address, and uptime. Other pages show weather, Wi-Fi, Wi-Fi QR codes, connected devices, interfaces, and ports.
+- **Touchscreen controls** let you adjust brightness, colours, and fonts, start WPS, and reboot the router. You can save colour and font changes directly on their respective pages.
+- **LuCI → System → Display** lets you select pages, set the background and brightness, choose a weather location and idle mode, and set an optional six-digit display PIN.
+- **Page navigation** uses horizontal swipes. Previous and Next buttons appear when swipe navigation is disabled.
+- **The optional WPS add-on** complements the display button with the `wps24` and `wps5` commands and a LuCI page for checking WPS status and starting or stopping pairing. [WPS add-on](extras/wps/README.md)
 
-## Installation und Deinstallation
+<a name="installation-und-deinstallation"></a>
 
-**Das ARM64-Installations-ZIP enthält die fertigen Programmdateien.** Es ist für den Flint 4 (GL-BE14000) mit **GL.iNet 4.11.0 beta6**, Build `r32295+917-c25265953b` und Kernel `6.12.94`, vorgesehen. Die GL.iNet-Originalanzeige muss laufen und für den Autostart aktiviert sein.
+## Installation and uninstallation
 
-1. **Am Rechner.** Lade `flint4-panel-v0.1.0-preview.2-Flint4-ARM64-Installationspaket.zip` unter **Assets** herunter. Entpacke es in deinen Download-Ordner. Dort liegt jetzt der Ordner `flint4-panel-install`. [Download auf GitHub](https://github.com/bakaranadnan-a11y/flint4-panel-preview/releases/tag/v0.1.0-preview.2)
-2. **Am Rechner.** Verbinde dich per WLAN oder LAN mit dem Flint 4. Öffne Terminal auf dem Mac oder Linux-PC oder PowerShell mit OpenSSH unter Windows. Führe die Befehle einzeln aus. Ersetze `192.168.8.1`, falls dein Router eine andere Adresse hat. Bei der Passwortabfrage verwendest du das Admin-Passwort des Routers. [SSH-Anleitung von GL.iNet](https://docs.gl-inet.com/router/en/4/tutorials/ssh_log_in_to_the_router/)
+**The ARM64 installation ZIP includes prebuilt program files.** It is for the Flint 4 (GL-BE14000) running **GL.iNet 4.11.0 beta6**, build `r32295+917-c25265953b`, with kernel `6.12.94`. The original GL.iNet display must be running and set to start at boot.
+
+1. **On your computer.** Download `flint4-panel-v0.1.0-preview.2-Flint4-ARM64-Installationspaket.zip` from **Assets**. Extract it to your Downloads folder. It contains a folder named `flint4-panel-install`. [Download on GitHub](https://github.com/bakaranadnan-a11y/flint4-panel-preview/releases/tag/v0.1.0-preview.2)
+2. **On your computer.** Connect to the Flint 4 over Wi-Fi or Ethernet. Open Terminal on Mac or Linux, or PowerShell with OpenSSH on Windows. Run the commands one at a time. Replace `192.168.8.1` if your router uses a different address. Enter the router's admin password when prompted. [GL.iNet SSH guide](https://docs.gl-inet.com/router/en/4/tutorials/ssh_log_in_to_the_router/)
 
    ```sh
    cd "$HOME/Downloads"
@@ -50,52 +54,54 @@ Die Galerie zeigt alle 13 Displayseiten mit Beispieldaten. Die Router-Seite verw
    ssh root@192.168.8.1
    ```
 
-3. **Auf dem Flint 4.** Prüfe nach der SSH-Anmeldung, ob die Installation eingerichtet werden kann.
+3. **On the Flint 4.** After signing in over SSH, run the pre-installation check.
 
    ```sh
    cd /tmp/flint4-panel-install
    sh install.sh --check
    ```
 
-   Sobald **„Prüfung bestanden“** erscheint, führe `sh install.sh` aus. Die neue Anzeige startet automatisch. Ihre Einstellungen findest du unter **LuCI → System → Display**. Meldet die Prüfung einen anderen Firmware-Build oder bereits vorhandene Programmdateien, halte an und prüfe die Meldung.
+   When you see **`Prüfung bestanden`** (check passed), run `sh install.sh`. The new display starts automatically. Its settings are under **LuCI → System → Display**. If the check reports a different firmware build or existing program files, stop and review the message.
 
-Über SSH entfernt `flint4-panel-uninstall` die Installation und stellt die GL.iNet-Originalanzeige mit Autostart wieder her. Eine vorhandene oder angepasste Display-Konfiguration bleibt dabei erhalten. [Aus dem Quellcode bauen](BUILD.md)
+To uninstall, run `flint4-panel-uninstall` over SSH on the Flint 4. This restores the original GL.iNet display, enables it at boot, and keeps any existing or customised display settings. [Build from source](BUILD.md)
 
-## Zur GL.iNet-Originalanzeige zurück
+## Return to the original GL.iNet display
 
-Bei eingerichteter Live-Anzeige ist der Rückweg zur Originalanzeige jederzeit möglich. Am **Display** genügt ein einzelner senkrechter Wisch vom oberen oder unteren Rand über die Mitte. Bei aktiver PIN-Sperre zuerst die Live-Anzeige entsperren. Die Geste wechselt die laufende Anzeige.
+To switch back on the **touchscreen**, swipe vertically from the top or bottom edge past the middle. If the display PIN is enabled, unlock the live display first. The gesture switches the display for the current session.
 
-Für die dauerhafte Rückkehr am **Router** als `root` über SSH ausführen. Das geht auch bei dunklem Display oder ausgefallenem Touchscreen.
+To make the original display the default again, connect to the **Flint 4** over SSH as `root` and run the command below. This also works if the screen is blank or touch input is unavailable.
 
 ```sh
 flint4-display original
 ```
 
-Der Befehl startet die GL.iNet-Originalanzeige (`gl_screen`) und richtet sie für den Autostart ein. `flint4-display status` zeigt an, welche Anzeige läuft und welche beim Neustart startet.
+This starts the original GL.iNet display (`gl_screen`) and enables it at boot. Run `flint4-display status` to see which display is running and which one will start after a reboot.
 
-## Getesteter Stand
+<a name="getesteter-stand"></a>
 
-Die Live-Anzeige wurde auf einem **Flint 4 (GL-BE14000)** mit **GL.iNet 4.11.0 beta6**, Firmware-Build `r32295+917-c25265953b`, Kernel `6.12.94` und ARM64 erprobt. Die Startprüfung erwartet genau diesen Stand. Andere GL.iNet-Firmwarestände und der offizielle OpenWrt-Snapshot sind ungeprüft. Die WAN-Raten und die öffentliche WAN-IP setzen eine aktive Verbindung über `pppoe-wan` voraus.
+## Tested firmware and hardware
 
-`v0.1.0-preview.2` ergänzt den geprüften Programmstand um ein Installations-ZIP mit fertigen ARM64-Dateien. Das entpackte Paket wurde in einer lokalen ARM64-Testumgebung installiert und deinstalliert. [Build-Anleitung für die ARM64-Dateien](BUILD.md)
+The live display was tested on a **Flint 4 (GL-BE14000)** with **GL.iNet 4.11.0 beta6**, firmware build `r32295+917-c25265953b`, kernel `6.12.94`, and ARM64. The startup check requires this exact firmware build. Test coverage is limited to this build. WAN rates and the public WAN IP require an active `pppoe-wan` connection.
 
-### Hardwaretest am 27. November 2026
+`v0.1.0-preview.2` packages the tested software in a ZIP with prebuilt ARM64 files. Installation and uninstallation from the extracted ZIP were tested in a local ARM64 environment. [ARM64 build instructions](BUILD.md)
 
-- **Display.** Die Preview lief rund zwölf Sekunden aus `/tmp`. Sie aktualisierte das Bild über `/dev/fb0` mit Live-Messwerten und öffnete das Touch-Eingabegerät. Alle elf auf dem Testgerät aktivierten Seiten ließen sich rendern. Der Selbsttest für Wischgesten und die Abfrage der Display-Einstellungen für LuCI waren erfolgreich.
-- **WPS auf 2,4 und 5 GHz.** `wps24` und `wps5` wurden nacheinander auf dem Gerät getestet. Beide Skripte öffneten das jeweilige Kopplungsfenster, und der Router meldete „Aktiv“. Der anschließende Stopp schloss das Fenster jeweils. Danach meldete der Router „Abgelaufen“.
+### Hardware test on 27 November 2026
 
-Nach dem Displaytest lief die zuvor eingerichtete Live-Anzeige wieder mit ihrer bisherigen Helligkeit und ihrem Autostart. Die Prüfsummen der kontrollierten Dateien und Einstellungen stimmten mit dem Ausgangszustand überein. Die temporären Testdateien wurden entfernt.
+- **Display.** The preview ran from `/tmp` for about twelve seconds. It updated the screen with live measurements through `/dev/fb0` and opened the touch input device. All eleven pages enabled on the test router rendered successfully. The swipe gesture self-test and the LuCI display settings query passed.
+- **WPS on 2.4 and 5 GHz.** The `wps24` and `wps5` scripts were tested in sequence on the router. Each opened a pairing window for its band, and the router reported `Aktiv` (active). Stopping WPS closed each window, after which the router reported `Abgelaufen` (expired).
 
-### Installation, Neustart und Deinstallation am 28. November 2026
+After the display test, the previous live display resumed with its original brightness and startup settings. The files and settings that were checked matched their original checksums, and the temporary test files were removed.
 
-- **Installation und Neustart.** Der Installer übernahm die vorhandenen Display-Einstellungen. Nach einem vollständigen Router-Neustart starteten die Live-Anzeige und der Gestendienst automatisch. Die LuCI-Schnittstelle war wieder verfügbar.
-- **Deinstallation.** Beim ersten Test blieb ein alter Link des Gestendienstes zurück. Im Nachtest auf demselben Firmware-Build entfernte der korrigierte Deinstaller den einstelligen `K9`-Link und den zweistelligen `K09`-Link. Die GL.iNet-Originalanzeige lief wieder und ihr Autostart war aktiv. Der Nachtest lief ohne Router-Neustart.
-- **Wiederherstellung.** Die vorherige Live-Anzeige lief nach dem Nachtest wieder mit ihrer Helligkeit, Wischsteuerung und ihrem Autostart. Die Display-Einstellungen entsprachen per Prüfsumme dem Ausgangsstand. Die temporären Testdateien wurden entfernt.
+### Installation, reboot, and uninstallation on 28 November 2026
 
-Die Wetterseite sendet die Koordinaten und die Zeitzone des gewählten Orts an Open-Meteo und ruft damit die Wetterdaten ab. Die API liefert Daten unter CC BY 4.0. Das Projekt formatiert die Werte für das Display. Für den öffentlichen API-Zugang gelten die Nutzungsbedingungen von Open-Meteo. [Wetterdaten von Open-Meteo](https://open-meteo.com/) · [Nutzungsbedingungen](https://open-meteo.com/en/terms)
+- **Installation and reboot.** The installer kept the existing display settings. After a full router reboot, the live display and the gesture service started automatically, and the LuCI interface was available again.
+- **Uninstallation.** The first test left a gesture service link behind. In a repeat test on the same firmware build, the corrected uninstaller removed both the single-digit `K9` link and the two-digit `K09` link. The original GL.iNet display was running again and enabled at boot. The repeat test ran without rebooting the router.
+- **Restoration.** After the repeat test, the previous live display resumed with its original brightness, swipe controls, and startup settings. The display settings matched their original checksum, and the temporary test files were removed.
 
-## Lizenz und Danksagung
+The weather page sends the selected location's coordinates and time zone to Open-Meteo to retrieve weather data. The API provides data under CC BY 4.0, and flint4-panel formats it for the display. Public API access is subject to Open-Meteo's terms. [Weather data from Open-Meteo](https://open-meteo.com/) · [Terms of use](https://open-meteo.com/en/terms)
 
-Der Projektcode steht unter GPL-2.0-only. Das Original stammt aus `blogic/glinet-panel-ui` und verwendet die LVGL-Anbindung von John Crispin. Danke an „oli“ für die im Forum vorgestellte Idee einer eigenen LuCI-Displayseite. [Lizenz](LICENSE) · [Quellen und Lizenzhinweise](NOTICE.md)
+## Licence and acknowledgements
 
-**Vantage** ist ein LuCI-Theme mit Dashboard von **anothaDev**. Das Design war das Vorbild für die UPLINK- und Systemseiten. [Vantage-Originalprojekt](https://github.com/anothaDev/luci-theme-vantage) · [Vantage-Fork von bakaranadnan-a11y](https://github.com/bakaranadnan-a11y/luci-theme-vantage)
+The project code is licensed under GPL-2.0-only. It is based on `blogic/glinet-panel-ui` and uses John Crispin's LVGL bindings. Thanks to oli for sharing the idea of a dedicated LuCI display page in the forum. [Licence](LICENSE) · [Sources and licence notices](NOTICE.md)
+
+**Vantage** is a LuCI theme and dashboard by **anothaDev**. Its design inspired the UPLINK and System pages. [Original Vantage project](https://github.com/anothaDev/luci-theme-vantage) · [Vantage fork by bakaranadnan-a11y](https://github.com/bakaranadnan-a11y/luci-theme-vantage)
