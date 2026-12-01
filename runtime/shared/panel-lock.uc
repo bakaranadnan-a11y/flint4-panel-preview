@@ -6,16 +6,18 @@ import * as lv from 'lv';
 import { C_SCREEN, C_SURFACE, C_RAISED, C_TXT, C_TXT_DIM, C_ALERT, C_RULE, W } from 'lvgl.theme';
 import { FONT_REG_13, FONT_REG_20, FONT_SEMI_21, IMAGE_BACKSPACE } from 'lvgl.assets';
 import { box_new, icon_new, label_new, text_new, text_set } from 'lvgl.widget';
+import { display_locale } from 'display-language';
 
 const PIN_DIGITS = 6;
 const ATTEMPTS = 5;
 const WAIT_SECONDS = 30;
 
-export function panel_lock(check_pin, grant_access, revoke_access, unlock) {
+export function panel_lock(check_pin, grant_access, revoke_access, unlock, language) {
+	const t = display_locale(language).t;
 	const screen = lv.screen_create();
 	screen.style({ bg_color: C_SCREEN, bg_opa: lv.OPA_COVER });
 	screen.scrollable(false);
-	const title = label_new(screen, FONT_SEMI_21, C_TXT, 'Display gesperrt');
+	const title = label_new(screen, FONT_SEMI_21, C_TXT, t('Display gesperrt'));
 	title.set({ x: 0, y: 10, w: W });
 	title.style({ text_align: lv.TEXT_ALIGN_CENTER });
 	const status = text_new(screen, FONT_REG_13, C_TXT_DIM, '');
@@ -54,15 +56,15 @@ export function panel_lock(check_pin, grant_access, revoke_access, unlock) {
 		if (now >= retry_at) {
 			retry_at = 0;
 			attempts = 0;
-			message('Sechsstellige PIN eingeben', false);
+			message(t('Sechsstellige PIN eingeben'), false);
 		} else {
-			message(sprintf('Erneut versuchen in %d s', max(1, int(retry_at - now + 0.999))), true);
+			message(sprintf(t('Erneut versuchen in %d s'), max(1, int(retry_at - now + 0.999))), true);
 		}
 	}
 
 	function keypress(key) {
 		if (!shown || retry_at > now) return;
-		message('Sechsstellige PIN eingeben', false);
+		message(t('Sechsstellige PIN eingeben'), false);
 		if (key == null) {
 			if (length(entered)) entered = substr(entered, 0, length(entered) - 1);
 		} else {
@@ -78,12 +80,12 @@ export function panel_lock(check_pin, grant_access, revoke_access, unlock) {
 			attempts = 0;
 			unlock();
 		} else if (accepted) {
-			message('Entsperren fehlgeschlagen', true);
+			message(t('Entsperren fehlgeschlagen'), true);
 		} else if (++attempts >= ATTEMPTS) {
 			retry_at = now + WAIT_SECONDS;
 			tick(now);
 		} else {
-			message('PIN ist falsch', true);
+			message(t('PIN ist falsch'), true);
 		}
 	}
 
@@ -97,7 +99,7 @@ export function panel_lock(check_pin, grant_access, revoke_access, unlock) {
 		hide();
 		shown = true;
 		dots_update();
-		message('Sechsstellige PIN eingeben', false);
+		message(t('Sechsstellige PIN eingeben'), false);
 		tick(now);
 		lv.screen_load(screen);
 	}

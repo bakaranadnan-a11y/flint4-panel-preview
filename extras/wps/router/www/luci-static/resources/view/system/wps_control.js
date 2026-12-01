@@ -22,15 +22,15 @@ function pbcInfo(data) {
 
     switch (value) {
     case 'Active':
-        return ['Aktiv - Kopplung läuft', '#22c55e'];
+        return [_('Active, pairing in progress'), '#22c55e'];
     case 'Disabled':
-        return ['Deaktiviert', '#ef4444'];
+        return [_('Disabled'), '#ef4444'];
     case 'Timed-out':
-        return ['Abgelaufen', '#ef4444'];
+        return [_('Expired'), '#ef4444'];
     case 'Overlap':
-        return ['Mehrere Geräte erkannt', '#ef4444'];
+        return [_('Multiple devices found'), '#ef4444'];
     default:
-        return [value || 'Nicht verfügbar', '#9ca3af'];
+        return [value || _('Unavailable'), '#9ca3af'];
     }
 }
 
@@ -39,14 +39,14 @@ function resultInfo(data) {
 
     switch (value) {
     case 'Success':
-        return ['Erfolgreich', '#22c55e'];
+        return [_('Successful'), '#22c55e'];
     case 'Failed':
     case 'Failure':
-        return ['Fehlgeschlagen', '#ef4444'];
+        return [_('Failed'), '#ef4444'];
     case 'None':
-        return ['Keine Kopplung registriert', '#9ca3af'];
+        return [_('No pairing recorded'), '#9ca3af'];
     default:
-        return [value || 'Nicht verfügbar', '#9ca3af'];
+        return [value || _('Unavailable'), '#9ca3af'];
     }
 }
 
@@ -86,12 +86,12 @@ return view.extend({
             E('h3', {}, name),
 
             E('p', {}, [
-                E('strong', {}, 'WPS-Status: '),
+                E('strong', {}, _('WPS status') + ': '),
                 pbc
             ]),
 
             E('p', {}, [
-                E('strong', {}, 'Letztes Ergebnis: '),
+                E('strong', {}, _('Last result') + ': '),
                 result
             ]),
 
@@ -101,7 +101,7 @@ return view.extend({
                 'click': ui.createHandlerFn(
                     this, 'handleWPS', iface, 'start'
                 )
-            }, 'WPS starten'),
+            }, _('Start WPS')),
 
             ' ',
 
@@ -111,7 +111,7 @@ return view.extend({
                 'click': ui.createHandlerFn(
                     this, 'handleWPS', iface, 'stop'
                 )
-            }, 'WPS stoppen')
+            }, _('Stop WPS'))
         ]);
     },
 
@@ -119,14 +119,14 @@ return view.extend({
         this.fields = {};
 
         this.message = E('p', {},
-            'WPS-Status wird alle 2 Sekunden aktualisiert.');
+            _('WPS status refreshes every 2 seconds.'));
 
         var page = E('div', {}, [
-            E('h2', {}, 'WPS-Steuerung'),
+            E('h2', {}, _('WPS Control')),
 
             this.message,
 
-            this.renderBand('2,4 GHz', 'ra0', data[0]),
+            this.renderBand(_('2.4 GHz'), 'ra0', data[0]),
 
             this.renderBand('5 GHz', 'rai0', data[1]),
 
@@ -134,7 +134,7 @@ return view.extend({
                 'class': 'btn cbi-button',
                 'type': 'button',
                 'click': ui.createHandlerFn(this, 'refreshAll')
-            }, 'Jetzt aktualisieren')
+            }, _('Refresh now'))
         ]);
 
         poll.add(L.bind(this.refreshAll, this), 2);
@@ -163,18 +163,18 @@ return view.extend({
         var self = this;
 
         self.message.textContent =
-            'WPS-Aktion wird ausgeführt ...';
+            _('Applying the WPS action …');
 
         return wps[iface][action]().then(function() {
             self.message.textContent =
                 action === 'start'
-                ? 'WPS-Kopplung gestartet.'
-                : 'WPS-Kopplung beendet.';
+                ? _('WPS pairing started.')
+                : _('WPS pairing ended.');
 
             return self.refreshOne(iface);
         }).catch(function(err) {
             self.message.textContent =
-                'Fehler: ' + String(err);
+                _('Error') + ': ' + String(err);
         });
     },
 

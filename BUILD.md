@@ -16,6 +16,24 @@ ucode -L "$PWD/../build/macos" -L "$PWD/shared" \
 
 Die Vorschau schreibt pro Seite ein PNG und einen simulierten 16-Bit-Bildpuffer in `build/screenshots`. Sie rendert mit Testdaten und greift dabei weder auf den Router noch auf die Wetter-API zu.
 
+Für die englische Vorschau im Ordner `runtime/` ausführen.
+
+```sh
+ucode -L "$PWD/../build/macos" -L "$PWD/shared" \
+  pilot.uc vorschau "$PWD/../build/screenshots/panel-en" 270 default 1 standard standard speichern-pruefen en
+```
+
+## LuCI-Übersetzungen bauen
+
+LuCI verwendet die in LuCI gewählte Sprache. Die Touchscreen-Sprache stellst du unter **System → Display → Displaysprache** ein. Der Installer liefert den deutschen LuCI-Katalog mit. Die englischen Texte stehen in den Ansichten.
+
+Nach Änderungen an den Übersetzungen im Projektordner mit OpenWrts `po2lmo` ausführen.
+
+```sh
+po2lmo po/de/flint4-display.po router/usr/lib/lua/luci/i18n/flint4-display.de.lmo
+po2lmo extras/wps/po/de/wps-control.po extras/wps/router/usr/lib/lua/luci/i18n/flint4-wps-control.de.lmo
+```
+
 ## Zielmodule für den Flint 4 bauen
 
 Auf dem **Mac oder Linux-Entwicklungsrechner** im Projektordner mit Python 3 und Zig 0.15.2 ausführen. [Zig](https://ziglang.org/download/)

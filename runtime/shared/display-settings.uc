@@ -17,6 +17,8 @@ export const PATTERNS = [
 ];
 
 const IMAGES = [ 'default', '0', ...map(PATTERNS, (name, i) => sprintf('%d', i + 1)) ];
+const LANGUAGES = [ 'de', 'en' ];
+const DEFAULT_LANGUAGE = 'de';
 const IDLE_MODES = [ 'never', 'clock', 'blank' ];
 const FLAGS = [ '0', '1' ];
 const DISPLAY_LOCK = '/var/lock/flint4-display.lock';
@@ -55,6 +57,7 @@ export function read_settings(cursor) {
 	return {
 		brightness: whole(cfg.brightness, 10, 100),
 		background: choice(cfg.background, IMAGES) ?? 'default',
+		language: choice(cfg.language, LANGUAGES) ?? DEFAULT_LANGUAGE,
 		idle_mode: choice(cfg.idle_mode, IDLE_MODES) ?? 'never',
 		idle_minutes: whole(cfg.idle_minutes, 1, 30) ?? '5',
 		clock_24h: choice(cfg.clock_24h, FLAGS) ?? '1',
@@ -74,6 +77,7 @@ export function validate_settings(input, previous) {
 	let settings = {
 		brightness: whole(input.brightness, 10, 100),
 		background: choice(input.background, IMAGES),
+		language: choice(input.language, LANGUAGES),
 		idle_mode: choice(input.idle_mode, IDLE_MODES),
 		idle_minutes: whole(input.idle_minutes, 1, 30),
 		clock_24h: choice(input.clock_24h, FLAGS),

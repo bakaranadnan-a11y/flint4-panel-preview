@@ -66,10 +66,11 @@ const demo = {
 };
 demo.peaks = { rx: max(...demo.rx), tx: max(...demo.tx) };
 const values = preview ? demo : telemetry.state;
-const api = preview ? demo_data(ARGV[3], ARGV[4]) : router_data(require('fs'), require('ubus'),
+const api = preview ? demo_data(ARGV[3], ARGV[4], ARGV[8]) : router_data(require('fs'), require('ubus'),
 	require('uci'), checking_pages ? ARGV[1] : null);
 const views = api.pages;
 const settings = api.settings;
+const t = api.locale.t;
 const pattern = PATTERNS[int(settings.background) - 1];
 const page_swipe = settings.scroll == '1';
 const appearance = preview ?
@@ -91,7 +92,7 @@ if (int(settings.background) > 0) {
 
 const deferred = [];
 function defer(fn) { push(deferred, fn); }
-const caption = preview ? 'TESTDATEN' : 'LIVE';
+const caption = preview ? t('TESTDATEN') : 'LIVE';
 const built_in = { traffic, system: system_page, colours, fonts };
 let pager, tiles, metrics, pages, legend;
 let active = -1;
@@ -176,7 +177,7 @@ build_pages = function(position) {
 		if (page) {
 			let controls = page.build(tiles[i], {
 				state: values, points: CHART_POINTS, background: settings.background,
-				appearance, save_appearance: change_appearance
+				appearance, locale: api.locale, save_appearance: change_appearance
 			});
 			if (page.update) {
 				page.update();
@@ -196,8 +197,8 @@ build_pages = function(position) {
 	if (!page_swipe) {
 		pager.scrollable(false);
 		if (length(views) > 1) {
-			previous_button = page_button(10, 'Zurück', -1);
-			next_button = page_button(W - 80, 'Weiter', 1);
+			previous_button = page_button(10, t('Zurück'), -1);
+			next_button = page_button(W - 80, t('Weiter'), 1);
 		}
 	}
 	pager.on(lv.EVENT_VALUE_CHANGED, legend_update);
@@ -275,7 +276,7 @@ if (pin_hash != null) {
 			lv.screen_load(screen);
 			idle?.reset(now);
 			page_due = 0;
-		});
+		}, settings.language);
 	guard.tick(start);
 	guard.show();
 }

@@ -5,6 +5,7 @@
 import { qr_payload } from 'wifi-qr';
 import { UPLINK_DEVICE } from 'telemetry';
 import { BACKLIGHT, CONFIG, DEFAULT_PAGES, read_brightness, read_settings } from 'display-settings';
+import { display_locale } from 'display-language';
 
 function textfile(fs, path) {
 	return trim(fs.readfile(path) ?? '');
@@ -19,19 +20,32 @@ function jsonfile(fs, path) {
 	}
 }
 
-function weather_name(code) {
-	if (code == 0) return 'Klar';
-	if (code == 1) return 'Überwiegend klar';
-	if (code == 2) return 'Teilweise bewölkt';
-	if (code == 3) return 'Bedeckt';
-	if (code == 45 || code == 48) return 'Nebel';
-	if (code >= 51 && code <= 57) return 'Nieselregen';
-	if (code >= 61 && code <= 67) return 'Regen';
-	if (code >= 71 && code <= 77) return 'Schneefall';
-	if (code >= 80 && code <= 82) return 'Regenschauer';
-	if (code == 85 || code == 86) return 'Schneeschauer';
-	if (code >= 95 && code <= 99) return 'Gewitter';
-	return 'Aktuelles Wetter';
+function weather_name(code, t) {
+	if (code == 0) return t('Klar');
+	if (code == 1) return t('Überwiegend klar');
+	if (code == 2) return t('Teilweise bewölkt');
+	if (code == 3) return t('Bedeckt');
+	if (code == 45 || code == 48) return t('Nebel');
+	if (code >= 51 && code <= 57) return t('Nieselregen');
+	if (code >= 61 && code <= 67) return t('Regen');
+	if (code >= 71 && code <= 77) return t('Schneefall');
+	if (code >= 80 && code <= 82) return t('Regenschauer');
+	if (code == 85 || code == 86) return t('Schneeschauer');
+	if (code >= 95 && code <= 99) return t('Gewitter');
+	return t('Aktuelles Wetter');
+}
+
+function weather_reading(current, low, high, locale) {
+	const t = locale.t;
+	return {
+		temperature: replace(sprintf('%.1f °C', current.temperature_2m), '.', locale.decimal),
+		condition: weather_name(current.weather_code, t), code: current.weather_code,
+		is_day: current.is_day,
+		range: sprintf(t('Heute %.0f bis %.0f °C'), low, high),
+		wind: sprintf(t('Wind %.0f km/h   |   Feuchte %.0f %%'), current.wind_speed_10m,
+			current.relative_humidity_2m),
+		updated: substr(current.time, 11, 5)
+	};
 }
 
 function wlan_security(value) {
@@ -43,15 +57,15 @@ function wlan_security(value) {
 	if (match(value ?? '', /^psk-mixed/)) return 'WPA/WPA2';
 	if (match(value ?? '', /^psk2/)) return 'WPA2';
 	if (match(value ?? '', /^psk/)) return 'WPA';
-	return 'Anderer Schutz';
+	return null;
 }
 
-function band_name(band) {
-	return ({ '2g': '2,4 GHz', '5g': '5 GHz', '6g': '6 GHz' })[band] ?? '';
+function band_name(band, t) {
+	return t(({ '2g': '2,4 GHz', '5g': '5 GHz', '6g': '6 GHz' })[band] ?? '');
 }
 
-function port_row(label, active, speed) {
-	let secondary = active == null ? 'Status unbekannt' : active ? 'Verbunden' : 'Kein Link';
+function port_row(label, active, speed, t) {
+	let secondary = t(active == null ? 'Status unbekannt' : active ? 'Verbunden' : 'Kein Link');
 	if (active && speed > 0) secondary += sprintf(' · %d Mbit/s', speed);
 	return { label, secondary, active };
 }
@@ -93,6 +107,8 @@ export function router_data(fs, ubus, uci, staged_weather) {
 	}
 
 	let settings = read_settings(cursor);
+	const locale = display_locale(settings.language);
+	const t = locale.t;
 
 	function weather() {
 		let cfg = cursor.get_all(CONFIG, 'settings') ?? {};
@@ -104,14 +120,7 @@ export function router_data(fs, ubus, uci, staged_weather) {
 		    current.time == null || cache.daily?.temperature_2m_min?.[0] == null ||
 		    cache.daily?.temperature_2m_max?.[0] == null)
 			return null;
-		return { temperature: replace(sprintf('%.1f °C', current.temperature_2m), '.', ','),
-			condition: weather_name(current.weather_code), code: current.weather_code,
-			is_day: current.is_day,
-			range: sprintf('Heute %.0f bis %.0f °C', cache.daily.temperature_2m_min[0],
-				cache.daily.temperature_2m_max[0]),
-			wind: sprintf('Wind %.0f km/h   |   Feuchte %.0f %%', current.wind_speed_10m,
-				current.relative_humidity_2m),
-			updated: substr(current.time, 11, 5) };
+		return weather_reading(current, cache.daily.temperature_2m_min[0], cache.daily.temperature_2m_max[0], locale);
 	}
 
 	function wifi() {
@@ -122,10 +131,11 @@ export function router_data(fs, ubus, uci, staged_weather) {
 			    cursor.get('wireless', n.device, 'disabled') == '1')
 				return;
 			let security = wlan_security(n.encryption);
-			let band = band_name(cursor.get('wireless', n.device, 'band'));
+			let security_name = security == 'Open' ? t('Offen') : security ?? t('Anderer Schutz');
+			let band = band_name(cursor.get('wireless', n.device, 'band'), t);
 			push(rows, { id: n['.name'], label: n.ssid,
-				secondary: join(' · ', filter([band, security], (s) => !!s)),
-				can_join: security != 'Anderer Schutz', hidden: n.hidden == '1' });
+				secondary: join(' · ', filter([band, security_name], (s) => !!s)),
+				can_join: security != null, hidden: n.hidden == '1' });
 		});
 		return rows;
 	}
@@ -149,7 +159,7 @@ export function router_data(fs, ubus, uci, staged_weather) {
 		let rows = [];
 		for (let _, item in reply?.clients ?? {}) {
 			if (!item.online) continue;
-			push(rows, { label: item.name || item.ip || item.mac || 'Gerät',
+			push(rows, { label: item.name || item.ip || item.mac || t('Gerät'),
 				secondary: join(' · ', filter([item.ip, item.iface], (s) => !!s)) });
 		}
 		return sort(rows, (a, b) => lc(a.label) > lc(b.label) ? 1 : lc(a.label) < lc(b.label) ? -1 : 0);
@@ -158,7 +168,7 @@ export function router_data(fs, ubus, uci, staged_weather) {
 	function interfaces() {
 		let reply = call('network.interface', 'dump');
 		return map(reply?.interface ?? [], (item) => ({ label: item.interface,
-			secondary: join(' · ', filter([item.up ? 'Aktiv' : 'Inaktiv',
+			secondary: join(' · ', filter([t(item.up ? 'Aktiv' : 'Inaktiv'),
 				item['ipv4-address']?.[0]?.address ?? item['ipv6-address']?.[0]?.address ??
 				item.l3_device ?? item.device], (s) => !!s)), active: item.up }));
 	}
@@ -174,13 +184,13 @@ export function router_data(fs, ubus, uci, staged_weather) {
 			    match(port.port ?? '', /^[0-9]+$/)) {
 				let link = match(switch_status, regexp(sprintf(
 					'port:%d link:(up|down)( speed:([0-9]+))?', int(port.port))));
-				push(rows, port_row(port.silk, link ? link[1] == 'up' : null, int(link?.[3])));
+				push(rows, port_row(port.silk, link ? link[1] == 'up' : null, int(link?.[3]), t));
 			}
 			else if (port.type == 'dsa' && match(port.port ?? '', /^[a-z0-9]+$/)) {
 				let dir = '/sys/class/net/' + port.port + '/';
 				let carrier = textfile(fs, dir + 'carrier');
 				push(rows, port_row(port.silk, carrier ? carrier == '1' : null,
-					int(textfile(fs, dir + 'speed'))));
+					int(textfile(fs, dir + 'speed')), t));
 			}
 		});
 		return rows;
@@ -221,26 +231,32 @@ export function router_data(fs, ubus, uci, staged_weather) {
 		return object && call(object, start ? 'wps_start' : 'wps_cancel', true) == true;
 	}
 
-	return { pages: settings.pages, city: settings.city, settings, weather, wifi, qr,
+	return { pages: settings.pages, city: settings.city, settings, locale, weather, wifi, qr,
 		clients, interfaces, ports, router, brightness, change_brightness, set_backlight, wps_status, wps_change,
 		reboot: () => call('system', 'reboot', true) == true };
 };
 
-export function demo_data(background, scroll) {
-	let networks = [ { id: 'demo', label: 'Beispiel-WLAN', secondary: '5 GHz · WPA2/WPA3', can_join: true },
-		{ id: 'guest', label: 'Beispiel-Gast', secondary: '2,4 GHz · WPA2', can_join: true } ];
+export function demo_data(background, scroll, language) {
+	let settings = read_settings({ get_all: () => ({ background, scroll, language,
+		pages: [ ...DEFAULT_PAGES, 'colours', 'fonts' ] }) });
+	const locale = display_locale(settings.language);
+	const t = locale.t;
+	let networks = [ { id: 'demo', label: t('Beispiel-WLAN'), secondary: '5 GHz · WPA2/WPA3', can_join: true },
+		{ id: 'guest', label: t('Beispiel-Gast'), secondary: t('2,4 GHz') + ' · WPA2', can_join: true } ];
 	let percent = 70;
 	let wps = { '2.4': 'Disabled', '5': 'Disabled' };
-	let settings = read_settings({ get_all: () => ({ background, scroll, pages: [ ...DEFAULT_PAGES, 'colours', 'fonts' ] }) });
-	return { pages: settings.pages, city: settings.city, settings, wifi: () => networks,
-		qr: () => qr_payload({ssid: 'Beispiel-WLAN', key: 'demo123456', security: 'WPA2'}),
-		weather: () => ({ temperature: '4,0 °C', condition: 'Teilweise bewölkt', code: 2, is_day: 1,
-			range: 'Heute 1 bis 8 °C', wind: 'Wind 12 km/h   |   Feuchte 60 %', updated: '21:00' }),
-		clients: () => [ { label: 'Beispiel-Notebook', secondary: '192.0.2.9 · WLAN' } ],
-		interfaces: () => [ { label: 'wan', secondary: 'Aktiv · 192.0.2.1', active: true },
-			{ label: 'guest', secondary: 'Inaktiv', active: false } ],
+	return { pages: settings.pages, city: settings.city, settings, locale, wifi: () => networks,
+		qr: id => {
+			let network = filter(networks, n => n.id == id)[0];
+			return network ? qr_payload({ ssid: network.label, key: 'demo123456', security: 'WPA2' }) : null;
+		},
+		weather: () => weather_reading({ temperature_2m: 4, weather_code: 2, is_day: 1,
+			wind_speed_10m: 12, relative_humidity_2m: 60, time: '2026-01-01T21:00' }, 1, 8, locale),
+		clients: () => [ { label: t('Beispiel-Notebook'), secondary: '192.0.2.9 · ' + t('WLAN') } ],
+		interfaces: () => [ { label: 'wan', secondary: t('Aktiv') + ' · 192.0.2.1', active: true },
+			{ label: 'guest', secondary: t('Inaktiv'), active: false } ],
 		ports: () => map([1000, 2500, 0, 0, 10000, 0, 100, 0, 1000, 0],
-			(speed, i) => port_row('Port ' + (i + 1), speed > 0, speed)),
+			(speed, i) => port_row('Port ' + (i + 1), speed > 0, speed, t)),
 		wps_status: (band) => wps[band],
 		wps_change: (band, start) => !!(wps[band] = start ? 'Active' : 'Disabled'),
 		router: () => ({ address: '192.0.2.1', wan_address: '203.0.113.42',

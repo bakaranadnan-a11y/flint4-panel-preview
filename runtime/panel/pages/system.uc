@@ -20,10 +20,10 @@ const TRACK_W = CARD_W - 2 * TRACK_X - 2;
 let cards;
 let state;
 
-function metric_new(parent, spec, index) {
+function metric_new(parent, spec, index, t) {
 	let x = DASHBOARD_X + index % 2 * (CARD_W + CARD_GAP);
 	let card = dashboard_card(parent, x, int(index / 2), CARD_W);
-	label_new(card, FONT_SEMI_15, C_TXT_DIM, spec.label).set({ x: TRACK_X, y: 9 });
+	label_new(card, FONT_SEMI_15, C_TXT_DIM, t(spec.label)).set({ x: TRACK_X, y: 9 });
 	let reading = text_new(card, FONT_REG_26, C_TXT, '');
 	reading.obj.set({ x: TRACK_X, y: 28 });
 	let track = box_new(card, C_RULE, 3);
@@ -39,7 +39,7 @@ function page_build(parent, ctx) {
 	if ((ctx.background ?? 'default') == 'default')
 		dashboard_backdrop(parent);
 	dashboard_header(parent, 'System', 'Flint 4');
-	cards = map(METRICS, (spec, index) => metric_new(parent, spec, index));
+	cards = map(METRICS, (spec, index) => metric_new(parent, spec, index, ctx.locale.t));
 }
 
 function page_update() {

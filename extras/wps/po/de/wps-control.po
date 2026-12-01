@@ -1,0 +1,64 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Active, pairing in progress"
+msgstr "Aktiv - Kopplung läuft"
+
+msgid "Disabled"
+msgstr "Deaktiviert"
+
+msgid "Expired"
+msgstr "Abgelaufen"
+
+msgid "Multiple devices found"
+msgstr "Mehrere Geräte erkannt"
+
+msgid "Unavailable"
+msgstr "Nicht verfügbar"
+
+msgid "Successful"
+msgstr "Erfolgreich"
+
+msgid "Failed"
+msgstr "Fehlgeschlagen"
+
+msgid "No pairing recorded"
+msgstr "Keine Kopplung registriert"
+
+msgid "WPS status"
+msgstr "WPS-Status"
+
+msgid "Last result"
+msgstr "Letztes Ergebnis"
+
+msgid "Start WPS"
+msgstr "WPS starten"
+
+msgid "Stop WPS"
+msgstr "WPS stoppen"
+
+msgid "WPS status refreshes every 2 seconds."
+msgstr "WPS-Status wird alle 2 Sekunden aktualisiert."
+
+msgid "WPS Control"
+msgstr "WPS-Steuerung"
+
+msgid "2.4 GHz"
+msgstr "2,4 GHz"
+
+msgid "Refresh now"
+msgstr "Jetzt aktualisieren"
+
+msgid "Applying the WPS action …"
+msgstr "WPS-Aktion wird ausgeführt ..."
+
+msgid "WPS pairing started."
+msgstr "WPS-Kopplung gestartet."
+
+msgid "WPS pairing ended."
+msgstr "WPS-Kopplung beendet."
+
+msgid "Error"
+msgstr "Fehler"

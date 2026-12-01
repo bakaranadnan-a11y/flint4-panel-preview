@@ -8,6 +8,7 @@ live=/etc/init.d/flint4-panel-live
 rpcd=/etc/init.d/rpcd
 uninstaller=/usr/sbin/flint4-panel-uninstall
 install_common=/usr/libexec/flint4-panel-install-common.sh
+luci_catalog=/usr/lib/lua/luci/i18n/flint4-display.de.lmo
 
 original_status='GL.iNet-Original: aktiv=ein, Autostart=ein
 Live-Anzeige: aktiv=aus, Autostart=aus'
@@ -44,7 +45,7 @@ regular_parents() {
 valid_target() {
     case "$1" in
         *[!A-Za-z0-9_./-]*|*//*|*/../*|*/./*|*/..|*/.|*/) return 1 ;;
-        "$bundle"/*|"$display"|"$gesture"|"$live"|"$uninstaller"|"$install_common"|\
+        "$bundle"/*|"$display"|"$gesture"|"$live"|"$uninstaller"|"$install_common"|"$luci_catalog"|\
         /usr/sbin/flint4-panel-gesture|/usr/libexec/flint4-display-stop-original|\
         /usr/libexec/rpcd/flint4.display|/www/luci-static/resources/view/system/flint4-display.js|\
         /usr/share/luci/menu.d/luci-app-flint4-display.json|\

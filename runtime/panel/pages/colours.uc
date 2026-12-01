@@ -9,14 +9,14 @@ import { header_new, box_new, label_new } from 'lvgl.widget';
 import { PALETTES } from 'display-appearance';
 import { appearance_editor } from 'appearance-editor';
 
-function details(parent) {
+function details(parent, locale) {
 	const swatches = [
 		[ C_SCREEN, 'Hintergrund' ], [ C_SURFACE, 'Fläche' ], [ C_RULE, 'Trennlinie' ],
 		[ C_TXT, 'Text' ], [ C_TXT_DIM, 'Text gedimmt' ], [ C_ACTION, 'Aktion' ],
 		[ C_UPLINK_DOWN, 'Download' ], [ C_UPLINK_UP, 'Upload' ], [ C_OK, 'Aktiv' ],
 		[ C_SERIES, 'Messreihe 1' ], [ C_SERIES_ALT, 'Messreihe 2' ], [ C_ALERT, 'Fehler' ]
 	];
-	header_new(parent, 'Farben', false, null);
+	header_new(parent, locale.t('Farben'), false, null);
 	const width = int((W - 36) / 3);
 	for (let i = 0; i < length(swatches); i++) {
 		let colour = swatches[i][0], name = swatches[i][1];
@@ -25,12 +25,12 @@ function details(parent) {
 		let swatch = box_new(parent, colour, 4);
 		swatch.set({ x, y, w: width, h: 17 });
 		swatch.style({ border_color: C_RULE, border_width: 1 });
-		label_new(parent, FONT_REG_11, C_TXT, name).set({ x, y: y + 18 });
+		label_new(parent, FONT_REG_11, C_TXT, locale.t(name)).set({ x, y: y + 18 });
 		label_new(parent, FONT_REG_11, C_TXT_DIM, sprintf('#%06X', colour)).set({ x, y: y + 30 });
 	}
 }
 
-function sample(parent) {
+function sample(parent, locale) {
 	const columns = [
 		[ 'screen', 'Grundfarbe' ], [ 'action', 'Akzent' ],
 		[ 'download', 'Download' ], [ 'upload', 'Upload' ]
@@ -41,7 +41,7 @@ function sample(parent) {
 		let swatch = box_new(parent, C_SURFACE, 4);
 		swatch.set({ x, y: 98, w: 70, h: 25 });
 		swatch.style({ border_width: 1, border_color: C_RULE });
-		label_new(parent, FONT_REG_11, C_TXT, columns[i][1]).set({ x, y: 126 });
+		label_new(parent, FONT_REG_11, C_TXT, locale.t(columns[i][1])).set({ x, y: 126 });
 		push(swatches, swatch);
 	}
 	return key => {
@@ -52,7 +52,7 @@ function sample(parent) {
 
 function build(parent, ctx) {
 	return appearance_editor(parent, {
-		title: 'Farben', options: PALETTES, label: palette => palette.label,
+		title: 'Farben', locale: ctx.locale, options: PALETTES, label: palette => palette.label,
 		current: ctx.appearance.colour_palette, sample, details,
 		save: key => ctx.save_appearance('colour_palette', key)
 	});

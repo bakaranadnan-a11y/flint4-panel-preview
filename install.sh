@@ -30,7 +30,7 @@ check_targets() {
         valid_target "$target" && regular_parents "$target" || fail "Ungültiges Installationsziel: $target"
         if exists "$target"; then fail "Datei existiert bereits: $target"; fi
         case "$target" in
-            "$bundle"/*) ;;
+            "$bundle"/*|"$luci_catalog") ;;
             *) [ -d "$(dirname "$target")" ] || fail "Router-Verzeichnis fehlt: $(dirname "$target")" ;;
         esac
     done < "$scratch/files"
@@ -92,7 +92,7 @@ for target in "$display" "$gesture" "$live" /usr/libexec/rpcd/flint4.display; do
 done
 for target in /www/luci-static/resources/view/system/flint4-display.js \
     /usr/share/luci/menu.d/luci-app-flint4-display.json \
-    /usr/share/rpcd/acl.d/luci-app-flint4-display.json; do
+    /usr/share/rpcd/acl.d/luci-app-flint4-display.json "$luci_catalog"; do
     stage_file "$package/router$target" "$target" 644
 done
 stage_file "$build/flint4-panel-gesture" /usr/sbin/flint4-panel-gesture 755

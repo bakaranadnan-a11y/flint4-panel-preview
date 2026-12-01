@@ -1,4 +1,5 @@
 config panel 'settings'
+	option language 'de'
 	option city 'Berlin'
 	option latitude '52.52000'
 	option longitude '13.40500'

@@ -14,7 +14,7 @@ const PageSelection = form.MultiValue.extend({
 		return E('div', {
 			id: this.cbid(sectionId),
 			role: 'group',
-			'aria-label': _('Aktive Seiten'),
+			'aria-label': _('Enabled pages'),
 			style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:.25rem 1rem;max-width:38rem'
 		}, this.keylist.map((page, index) => E('label', {
 			style: 'display:flex;align-items:center;gap:.55rem;min-height:2rem'
@@ -38,14 +38,14 @@ const PageSelection = form.MultiValue.extend({
 
 function checkReply(reply) {
 	const messages = {
-		invalid: _('Prüfe Helligkeit, Wartezeit, Wetterort, Koordinaten und Seitenauswahl.'),
-		pin_invalid: _('Gib in beide Felder dieselbe sechsstellige PIN ein.'),
-		busy: _('Die Anzeige wechselt gerade. Versuche es in einem Moment erneut.'),
-		save_failed: _('Die Änderungen konnten nicht übernommen werden. Die bisherigen Einstellungen wurden wiederhergestellt.'),
-		restore_failed: _('Die Einstellungen konnten nicht vollständig wiederhergestellt werden. Prüfe die Anzeige am Router.')
+		invalid: _('Check the display language, brightness, idle timeout, weather location, coordinates and page selection.'),
+		pin_invalid: _('Enter the same six-digit PIN in both fields.'),
+		busy: _('The display is switching. Try again in a moment.'),
+		save_failed: _('Could not apply the changes. The previous settings were restored.'),
+		restore_failed: _('Could not fully restore the settings. Check the router display.')
 	};
 	if (reply?.status !== 'ok')
-		throw new Error(messages[reply?.status] || _('Die Display-Einstellungen konnten nicht geladen werden.'));
+		throw new Error(messages[reply?.status] || _('Could not load the display settings.'));
 	return reply.settings;
 }
 
@@ -65,95 +65,102 @@ return view.extend({
 		this.loadedSettings = { ...settings, pages: settings.pages.slice() };
 		const map = this.displayMap = new form.JSONMap({
 			settings: Object.assign({ '.type': 'panel' }, settings)
-		}, _('Display (Flint 4)'), _('Einstellungen für die Live-Anzeige und ihr Verhalten im Ruhezustand.'));
+		}, _('Display (Flint 4)'), _('Configure the live display and how it behaves when idle.'));
 		const section = map.section(form.NamedSection, 'settings', 'panel');
-		section.tab('display', _('Anzeige'));
-		section.tab('idle', _('Ruhezustand'));
-		section.tab('lock', _('PIN-Sperre'));
-		section.tab('weather', _('Wetter'));
-		section.tab('pages', _('Seiten'));
+		section.tab('display', _('Screen'));
+		section.tab('idle', _('Idle'));
+		section.tab('lock', _('PIN lock'));
+		section.tab('weather', _('Weather'));
+		section.tab('pages', _('Pages'));
 
-		let o = section.taboption('display', form.Value, 'brightness', _('Helligkeit (%)'));
+		let o = section.taboption('display', form.Value, 'brightness', _('Brightness (%)'));
 		o.datatype = 'range(10,100)';
 		o.rmempty = false;
 
-		o = section.taboption('display', form.ListValue, 'background', _('Hintergrund'));
-		o.value('default', _('Wie bisher (Netzwerkpfad und Wetterfarben)'));
-		o.value('0', _('Schwarz'));
-		o.value('1', _('Senkrechte Linien'));
-		o.value('2', _('Waagerechte Linien'));
-		o.value('3', _('Senkrechte Wellen'));
-		o.value('4', _('Waagerechte Wellen'));
-		o.value('5', _('Steile diagonale Linien'));
-		o.value('6', _('Flache diagonale Linien'));
-		o.value('7', _('Steile diagonale Wellen'));
-		o.value('8', _('Flache diagonale Wellen'));
+		o = section.taboption('display', form.ListValue, 'language', _('Display language'),
+			_('Language used on the Flint 4 touchscreen.'));
+		o.value('de', 'Deutsch');
+		o.value('en', 'English');
+		o.default = 'de';
 		o.rmempty = false;
 
-		o = section.taboption('display', form.Flag, 'scroll', _('Seiten durch Wischen wechseln'),
-			_('Bei ausgeschalteter Option erscheinen auf dem Display die Tasten „Zurück“ und „Weiter“.'));
+		o = section.taboption('display', form.ListValue, 'background', _('Background'));
+		o.value('default', _('Default (network grid and weather colours)'));
+		o.value('0', _('Black'));
+		o.value('1', _('Vertical lines'));
+		o.value('2', _('Horizontal lines'));
+		o.value('3', _('Vertical waves'));
+		o.value('4', _('Horizontal waves'));
+		o.value('5', _('Steep diagonal lines'));
+		o.value('6', _('Shallow diagonal lines'));
+		o.value('7', _('Steep diagonal waves'));
+		o.value('8', _('Shallow diagonal waves'));
 		o.rmempty = false;
 
-		o = section.taboption('idle', form.ListValue, 'idle_mode', _('Verhalten bei Inaktivität'));
-		o.value('never', _('Anzeige eingeschaltet lassen'));
-		o.value('clock', _('Uhr anzeigen'));
-		o.value('blank', _('Bildschirm ausschalten'));
+		o = section.taboption('display', form.Flag, 'scroll', _('Swipe to change pages'),
+			_('When disabled, Back and Next buttons appear on the touchscreen.'));
 		o.rmempty = false;
 
-		o = section.taboption('idle', form.Value, 'idle_minutes', _('Wartezeit (Minuten)'));
+		o = section.taboption('idle', form.ListValue, 'idle_mode', _('When idle'));
+		o.value('never', _('Keep the screen on'));
+		o.value('clock', _('Show the clock'));
+		o.value('blank', _('Turn off the screen'));
+		o.rmempty = false;
+
+		o = section.taboption('idle', form.Value, 'idle_minutes', _('Idle timeout (minutes)'));
 		o.datatype = 'range(1,30)';
 		o.rmempty = false;
 
-		o = section.taboption('idle', form.Flag, 'clock_24h', _('24-Stunden-Uhr'));
+		o = section.taboption('idle', form.Flag, 'clock_24h', _('24-hour clock'));
 		o.rmempty = false;
 
-		o = section.taboption('lock', form.DummyValue, 'pin_enabled', _('PIN-Sperre'),
-			_('Schützt die Live-Anzeige beim Start und nach der im Ruhezustand eingestellten Wartezeit.'));
-		o.cfgvalue = () => map.data.get('json', 'settings', 'pin_enabled') === '1' ? _('Aktiv') : _('Aus');
+		o = section.taboption('lock', form.DummyValue, 'pin_enabled', _('PIN lock'),
+			_('Locks the live display at startup and after the configured idle timeout.'));
+		o.cfgvalue = () => map.data.get('json', 'settings', 'pin_enabled') === '1' ? _('Active') : _('Off');
 
-		o = section.taboption('lock', form.ListValue, 'pin_action', _('PIN verwalten'));
-		o.value('keep', _('Einstellung beibehalten'));
-		o.value('set', _('PIN setzen oder ändern'));
-		o.value('remove', _('PIN-Sperre ausschalten'));
+		o = section.taboption('lock', form.ListValue, 'pin_action', _('Manage PIN'));
+		o.value('keep', _('Keep current setting'));
+		o.value('set', _('Set or change PIN'));
+		o.value('remove', _('Disable the PIN lock'));
 		o.default = 'keep';
 
 		for (const [ field, label ] of [
-			[ 'new_pin', _('Neue PIN') ], [ 'confirm_pin', _('PIN wiederholen') ]
+			[ 'new_pin', _('New PIN') ], [ 'confirm_pin', _('Confirm PIN') ]
 		]) {
 			o = section.taboption('lock', form.Value, field, label);
 			o.password = true;
 			o.depends('pin_action', 'set');
 			o.rmempty = false;
-			o.validate = (sectionId, value) => /^[0-9]{6}$/.test(value) || _('Genau sechs Ziffern eingeben.');
+			o.validate = (sectionId, value) => /^[0-9]{6}$/.test(value) || _('Enter exactly six digits.');
 		}
 
-		o = section.taboption('weather', form.Value, 'city', _('Wetterort'),
-			_('Der Ortsname erscheint auf dem Display. Die Wetterdaten werden für die Koordinaten abgerufen.'));
+		o = section.taboption('weather', form.Value, 'city', _('Weather location'),
+			_('The location name appears on the touchscreen. The coordinates are used to fetch weather data.'));
 		o.rmempty = false;
 
-		o = section.taboption('weather', form.Value, 'latitude', _('Breitengrad'), _('Dezimalzahl mit Punkt, z. B. 52.52000.'));
+		o = section.taboption('weather', form.Value, 'latitude', _('Latitude'), _('Enter a decimal number with a dot, e.g. 52.52000.'));
 		o.datatype = 'range(-90,90)';
 		o.rmempty = false;
 
-		o = section.taboption('weather', form.Value, 'longitude', _('Längengrad'), _('Dezimalzahl mit Punkt, z. B. 13.40500.'));
+		o = section.taboption('weather', form.Value, 'longitude', _('Longitude'), _('Enter a decimal number with a dot, e.g. 13.40500.'));
 		o.datatype = 'range(-180,180)';
 		o.rmempty = false;
 
-		o = section.taboption('pages', PageSelection, 'pages', _('Aktive Seiten'),
-			_('Mindestens eine Seite auswählen.'));
+		o = section.taboption('pages', PageSelection, 'pages', _('Enabled pages'),
+			_('Select at least one page.'));
 		o.value('traffic', _('UPLINK'));
-		o.value('weather', _('Wetter'));
-		o.value('wifi', _('WLAN / WPS'));
-		o.value('qrcodes', _('WLAN-QR-Codes'));
-		o.value('clients', _('Verbundene Geräte'));
-		o.value('interfaces', _('Schnittstellen'));
-		o.value('ports', _('Netzwerkbuchsen'));
+		o.value('weather', _('Weather'));
+		o.value('wifi', _('Wi-Fi / WPS'));
+		o.value('qrcodes', _('Wi-Fi QR codes'));
+		o.value('clients', _('Connected devices'));
+		o.value('interfaces', _('Network interfaces'));
+		o.value('ports', _('Ethernet ports'));
 		o.value('system', _('System'));
 		o.value('router', _('Router'));
-		o.value('brightness', _('Helligkeit'));
-		o.value('reboot', _('Neustart'));
-		o.value('colours', _('Farben'));
-		o.value('fonts', _('Schrift'));
+		o.value('brightness', _('Brightness'));
+		o.value('reboot', _('Router reboot'));
+		o.value('colours', _('Colours'));
+		o.value('fonts', _('Fonts'));
 		o.rmempty = false;
 
 		return map.render();
@@ -175,6 +182,6 @@ return view.extend({
 				for (const [ key, value ] of Object.entries(saved))
 					map.data.set('json', 'settings', key, value);
 			});
-		}).then(() => ui.addNotification(null, E('p', {}, _('Display-Einstellungen gespeichert.')), 'success'));
+		}).then(() => ui.addNotification(null, E('p', {}, _('Display settings saved.')), 'success'));
 	}
 });

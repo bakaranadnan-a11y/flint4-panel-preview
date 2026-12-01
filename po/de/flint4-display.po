@@ -1,0 +1,202 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Enabled pages"
+msgstr "Aktive Seiten"
+
+msgid "Check the display language, brightness, idle timeout, weather location, coordinates and page selection."
+msgstr "Prüfe Sprache, Helligkeit, Wartezeit, Wetterort, Koordinaten und Seitenauswahl."
+
+msgid "Enter the same six-digit PIN in both fields."
+msgstr "Gib in beide Felder dieselbe sechsstellige PIN ein."
+
+msgid "The display is switching. Try again in a moment."
+msgstr "Die Anzeige wechselt gerade. Versuche es in einem Moment erneut."
+
+msgid "Could not apply the changes. The previous settings were restored."
+msgstr "Die Änderungen konnten nicht übernommen werden. Die bisherigen Einstellungen wurden wiederhergestellt."
+
+msgid "Could not fully restore the settings. Check the router display."
+msgstr "Die Einstellungen konnten nicht vollständig wiederhergestellt werden. Prüfe die Anzeige am Router."
+
+msgid "Could not load the display settings."
+msgstr "Die Display-Einstellungen konnten nicht geladen werden."
+
+msgid "Display (Flint 4)"
+msgstr "Display (Flint 4)"
+
+msgid "Configure the live display and how it behaves when idle."
+msgstr "Einstellungen für die Live-Anzeige und ihr Verhalten im Ruhezustand."
+
+msgid "Screen"
+msgstr "Anzeige"
+
+msgid "Idle"
+msgstr "Ruhezustand"
+
+msgid "PIN lock"
+msgstr "PIN-Sperre"
+
+msgid "Weather"
+msgstr "Wetter"
+
+msgid "Pages"
+msgstr "Seiten"
+
+msgid "Brightness (%)"
+msgstr "Helligkeit (%)"
+
+msgid "Display language"
+msgstr "Displaysprache"
+
+msgid "Language used on the Flint 4 touchscreen."
+msgstr "Sprache der Texte auf dem Flint-4-Touchscreen."
+
+msgid "Background"
+msgstr "Hintergrund"
+
+msgid "Default (network grid and weather colours)"
+msgstr "Wie bisher (Netzwerkpfad und Wetterfarben)"
+
+msgid "Black"
+msgstr "Schwarz"
+
+msgid "Vertical lines"
+msgstr "Senkrechte Linien"
+
+msgid "Horizontal lines"
+msgstr "Waagerechte Linien"
+
+msgid "Vertical waves"
+msgstr "Senkrechte Wellen"
+
+msgid "Horizontal waves"
+msgstr "Waagerechte Wellen"
+
+msgid "Steep diagonal lines"
+msgstr "Steile diagonale Linien"
+
+msgid "Shallow diagonal lines"
+msgstr "Flache diagonale Linien"
+
+msgid "Steep diagonal waves"
+msgstr "Steile diagonale Wellen"
+
+msgid "Shallow diagonal waves"
+msgstr "Flache diagonale Wellen"
+
+msgid "Swipe to change pages"
+msgstr "Seiten durch Wischen wechseln"
+
+msgid "When disabled, Back and Next buttons appear on the touchscreen."
+msgstr "Bei ausgeschalteter Option erscheinen auf dem Display die Tasten „Zurück“ und „Weiter“."
+
+msgid "When idle"
+msgstr "Verhalten bei Inaktivität"
+
+msgid "Keep the screen on"
+msgstr "Anzeige eingeschaltet lassen"
+
+msgid "Show the clock"
+msgstr "Uhr anzeigen"
+
+msgid "Turn off the screen"
+msgstr "Bildschirm ausschalten"
+
+msgid "Idle timeout (minutes)"
+msgstr "Wartezeit (Minuten)"
+
+msgid "24-hour clock"
+msgstr "24-Stunden-Uhr"
+
+msgid "Locks the live display at startup and after the configured idle timeout."
+msgstr "Schützt die Live-Anzeige beim Start und nach der im Ruhezustand eingestellten Wartezeit."
+
+msgid "Active"
+msgstr "Aktiv"
+
+msgid "Off"
+msgstr "Aus"
+
+msgid "Manage PIN"
+msgstr "PIN verwalten"
+
+msgid "Keep current setting"
+msgstr "Einstellung beibehalten"
+
+msgid "Set or change PIN"
+msgstr "PIN setzen oder ändern"
+
+msgid "Disable the PIN lock"
+msgstr "PIN-Sperre ausschalten"
+
+msgid "New PIN"
+msgstr "Neue PIN"
+
+msgid "Confirm PIN"
+msgstr "PIN wiederholen"
+
+msgid "Enter exactly six digits."
+msgstr "Genau sechs Ziffern eingeben."
+
+msgid "Weather location"
+msgstr "Wetterort"
+
+msgid "The location name appears on the touchscreen. The coordinates are used to fetch weather data."
+msgstr "Der Ortsname erscheint auf dem Display. Die Wetterdaten werden für die Koordinaten abgerufen."
+
+msgid "Latitude"
+msgstr "Breitengrad"
+
+msgid "Enter a decimal number with a dot, e.g. 52.52000."
+msgstr "Dezimalzahl mit Punkt, z. B. 52.52000."
+
+msgid "Longitude"
+msgstr "Längengrad"
+
+msgid "Enter a decimal number with a dot, e.g. 13.40500."
+msgstr "Dezimalzahl mit Punkt, z. B. 13.40500."
+
+msgid "Select at least one page."
+msgstr "Mindestens eine Seite auswählen."
+
+msgid "UPLINK"
+msgstr "UPLINK"
+
+msgid "Wi-Fi / WPS"
+msgstr "WLAN / WPS"
+
+msgid "Wi-Fi QR codes"
+msgstr "WLAN-QR-Codes"
+
+msgid "Connected devices"
+msgstr "Verbundene Geräte"
+
+msgid "Network interfaces"
+msgstr "Netzwerkschnittstellen"
+
+msgid "Ethernet ports"
+msgstr "Netzwerkbuchsen"
+
+msgid "System"
+msgstr "System"
+
+msgid "Router"
+msgstr "Router"
+
+msgid "Brightness"
+msgstr "Helligkeit"
+
+msgid "Router reboot"
+msgstr "Router-Neustart"
+
+msgid "Colours"
+msgstr "Farben"
+
+msgid "Fonts"
+msgstr "Schrift"
+
+msgid "Display settings saved."
+msgstr "Display-Einstellungen gespeichert."

@@ -23,6 +23,7 @@ const PACKET_PERIOD = 0.075;
 
 let down, up;
 let state, packets, last_frame;
+let locale;
 
 function packet_new(parent, direction, y, offset) {
 	let colour = direction > 0 ? DOWNLOAD_COLOUR : UPLOAD_COLOUR;
@@ -85,7 +86,7 @@ function meter_new(parent, row, colour, title, points) {
 }
 
 function rate_number(bytes) {
-	return bytes == null ? '—' : mbit_fmt(bytes);
+	return bytes == null ? '—' : mbit_fmt(bytes, locale.decimal);
 }
 
 function meter_set(meter, bytes, peak) {
@@ -98,11 +99,12 @@ function meter_set(meter, bytes, peak) {
 		meter.unit.set({ x: LABEL_X + lv.text_width(font, value) + 5, y: 43 });
 		text_set(meter.reading, value);
 	}
-	text_set(meter.peak, 'Spitze ' + rate_number(peak));
+	text_set(meter.peak, sprintf(locale.t('Spitze %s'), rate_number(peak)));
 }
 
 function page_build(parent, ctx) {
 	state = ctx.state;
+	locale = ctx.locale;
 	last_frame = null;
 	packets = null;
 	if ((ctx.background ?? 'default') == 'default') {

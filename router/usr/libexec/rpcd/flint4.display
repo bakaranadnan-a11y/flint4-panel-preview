@@ -66,7 +66,7 @@ function settings_input(input, current) {
 		if (index(current.pages, name) >= 0 && index(pages, name) < 0)
 			push(pages, name);
 	}
-	return { ...input, pages };
+	return { language: current.language, ...input, pages };
 }
 
 function apply_settings(input) {

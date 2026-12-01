@@ -18,10 +18,11 @@ function button(parent, x, y, w, h, title, action) {
 }
 
 export function appearance_editor(parent, opts) {
+	const t = opts.locale.t;
 	const body = box_new(parent, C_SCREEN, 0);
 	body.set({ x: 0, y: 0, w: W, h: H });
 	body.style({ bg_opa: lv.OPA_TRANSP });
-	header_new(body, opts.title, false, null);
+	header_new(body, t(opts.title), false, null);
 
 	const name = text_new(body, FONT_SEMI_21, C_TXT, '');
 	name.obj.set({ x: 64, y: 51, w: W - 128 });
@@ -29,7 +30,7 @@ export function appearance_editor(parent, opts) {
 	const status = text_new(body, FONT_REG_13, C_TXT_DIM, '');
 	status.obj.set({ x: 12, y: 155, w: W - 24 });
 	status.obj.style({ text_align: lv.TEXT_ALIGN_CENTER });
-	const paint = opts.sample(body);
+	const paint = opts.sample(body, opts.locale);
 	const choices = keys(opts.options);
 	const current = index(choices, opts.current);
 	let selected = current;
@@ -38,9 +39,9 @@ export function appearance_editor(parent, opts) {
 	function redraw(message) {
 		let key = choices[selected];
 		let dirty = selected != current;
-		text_set(name, opts.label(opts.options[key]));
+		text_set(name, t(opts.label(opts.options[key])));
 		paint(key);
-		text_set(status, message ?? (dirty ? 'Vorschau' : 'Aktiv'));
+		text_set(status, message ?? t(dirty ? 'Vorschau' : 'Aktiv'));
 		status.obj.style({ text_color: dirty ? C_TXT : C_TXT_DIM });
 		confirm.root.clickable(dirty);
 		confirm.root.style({ bg_color: dirty ? C_ACTION : C_SURFACE });
@@ -56,14 +57,14 @@ export function appearance_editor(parent, opts) {
 		if (selected == current) return;
 		let result = opts.save(choices[selected]);
 		if (result != 'ok') {
-			text_set(status, result == 'busy' ? 'Bitte erneut versuchen' : 'Speichern fehlgeschlagen');
+			text_set(status, t(result == 'busy' ? 'Bitte erneut versuchen' : 'Speichern fehlgeschlagen'));
 			status.obj.style({ text_color: C_ALERT });
 		}
 	}
 
 	button(body, 12, 43, 46, 39, '<', () => change(-1));
 	button(body, W - 58, 43, 46, 39, '>', () => change(1));
-	confirm = button(body, 79, 178, 162, 38, 'Speichern', save);
+	confirm = button(body, 79, 178, 162, 38, t('Speichern'), save);
 	let details;
 
 	function close_details() {
@@ -71,12 +72,12 @@ export function appearance_editor(parent, opts) {
 		body.hidden(false);
 	}
 
-	button(body, W - 100, 8, 88, 29, 'Übersicht', () => {
+	button(body, W - 100, 8, 88, 29, t('Übersicht'), () => {
 		if (!details) {
 			details = box_new(parent, C_SCREEN, 0);
 			details.set({ x: 0, y: 0, w: W, h: H });
-			opts.details(details);
-			button(details, W - 100, 8, 88, 29, 'Zurück', close_details);
+			opts.details(details, opts.locale);
+			button(details, W - 100, 8, 88, 29, t('Zurück'), close_details);
 		}
 		body.hidden(true);
 		details.hidden(false);
@@ -90,7 +91,7 @@ export function appearance_editor(parent, opts) {
 			redraw();
 		},
 		preview: () => change(1),
-		applied: () => redraw('Gespeichert'),
+		applied: () => redraw(t('Gespeichert')),
 		save
 	};
 };

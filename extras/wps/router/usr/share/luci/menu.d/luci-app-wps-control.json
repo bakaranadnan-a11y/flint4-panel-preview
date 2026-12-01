@@ -1,6 +1,6 @@
 {
   "admin/system/wps-control": {
-    "title": "WPS-Steuerung",
+    "title": "WPS Control",
     "order": 85,
     "action": {
       "type": "view",

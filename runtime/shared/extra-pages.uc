@@ -81,13 +81,14 @@ function weather_symbol(code, is_day) {
 }
 
 function weather_page(tile, api) {
+	const t = api.locale.t;
 	let background;
 	if (api.settings.background == 'default') {
 		background = box_new(tile, C_SCREEN, 0);
 		background.set({ x: 0, y: 0, w: W, h: H });
 	}
 	let old_top;
-	header_new(tile, TITLES.weather);
+	header_new(tile, t(TITLES.weather));
 	let condition = centered(tile, FONT_SEMI_15, C_TXT, api.city, 55);
 	let icon = lv.image(tile);
 	icon.clickable(false);
@@ -124,22 +125,23 @@ function weather_page(tile, api) {
 		icon.set({ x: left, y: 67 });
 		temperature.obj.set({ x: left + icon_space });
 		text_set(temperature, reading);
-		text_set(range, current?.condition ?? 'Wetterdaten derzeit nicht verfügbar');
+		text_set(range, current?.condition ?? t('Wetterdaten derzeit nicht verfügbar'));
 		text_set(wind, current ? current.range + '\n' + current.wind : '');
-		text_set(updated, current ? 'Open-Meteo.com · Stand ' + current.updated : '');
+		text_set(updated, current ? sprintf(t('Open-Meteo.com · Stand %s'), current.updated) : '');
 		return current ? 1 : 0;
 	} };
 }
 
 function router_page(tile, api) {
-	header_new(tile, TITLES.router);
-	centered(tile, FONT_REG_15, C_TXT_DIM, 'LAN-IP-Adresse', 42);
+	const t = api.locale.t;
+	header_new(tile, t(TITLES.router));
+	centered(tile, FONT_REG_15, C_TXT_DIM, t('LAN-IP-Adresse'), 42);
 	let address = centered(tile, FONT_REG_26, C_TXT, '', 59);
 	box_new(tile, C_RULE, 0).set({ x: 24, y: 94, w: W - 48, h: 1 });
-	centered(tile, FONT_REG_15, C_TXT_DIM, 'WAN-IP (pppoe-wan)', 103);
+	centered(tile, FONT_REG_15, C_TXT_DIM, t('WAN-IP (pppoe-wan)'), 103);
 	let wan = centered(tile, FONT_REG_26, C_TXT, '', 120);
 	box_new(tile, C_RULE, 0).set({ x: 24, y: 155, w: W - 48, h: 1 });
-	centered(tile, FONT_REG_15, C_TXT_DIM, 'Laufzeit', 164);
+	centered(tile, FONT_REG_15, C_TXT_DIM, t('Laufzeit'), 164);
 	let uptime = centered(tile, FONT_REG_26, C_TXT, '', 181);
 
 	return { update: function() {
@@ -152,7 +154,7 @@ function router_page(tile, api) {
 			let days = int(seconds / 86400);
 			let clock = sprintf('%02d:%02d:%02d', int(seconds / 3600) % 24,
 				int(seconds / 60) % 60, seconds % 60);
-			label = days ? sprintf('%d %s  %s', days, days == 1 ? 'Tag' : 'Tage', clock) : clock;
+			label = days ? sprintf('%d %s  %s', days, t(days == 1 ? 'Tag' : 'Tage'), clock) : clock;
 		}
 		text_set(uptime, label);
 		return info.address && info.uptime != null ? 1 : 0;
@@ -160,17 +162,18 @@ function router_page(tile, api) {
 }
 
 function brightness_page(tile, api) {
-	header_new(tile, TITLES.brightness);
+	const t = api.locale.t;
+	header_new(tile, t(TITLES.brightness));
 	let value = centered(tile, FONT_LIGHT_45, C_TXT, '', 57);
 	let status = centered(tile, FONT_REG_13, C_TXT_DIM, '', 190);
 	function update() {
 		let light = api.brightness();
 		text_set(value, light ? light.percent + ' %' : '–');
-		if (!light) text_set(status, 'Helligkeit nicht verfügbar');
+		if (!light) text_set(status, t('Helligkeit nicht verfügbar'));
 		return light ? 1 : 0;
 	}
 	function change(delta) {
-		text_set(status, api.change_brightness(delta, true) ? '' : 'Änderung fehlgeschlagen');
+		text_set(status, api.change_brightness(delta, true) ? '' : t('Änderung fehlgeschlagen'));
 		update();
 	}
 	let down = button(tile, 38, 133, 112, 47, '−', C_ACTION, () => change(-10));
@@ -179,28 +182,30 @@ function brightness_page(tile, api) {
 }
 
 function reboot_page(tile, api, defer) {
-	header_new(tile, TITLES.reboot);
-	centered(tile, FONT_REG_15, C_TXT, 'Beim Neustart wird die Verbindung\nkurz unterbrochen.', 72);
+	const t = api.locale.t;
+	header_new(tile, t(TITLES.reboot));
+	centered(tile, FONT_REG_15, C_TXT, t('Beim Neustart wird die Verbindung\nkurz unterbrochen.'), 72);
 	let status = centered(tile, FONT_REG_13, C_TXT_DIM, '', 191);
 	let sheet = modal(tile, defer);
 	function open() {
 		text_set(status, '');
 		sheet.open(() => dialog_new(tile, {
-			title: 'Router neu starten?',
-			body: 'Alle Geräte verlieren kurz die Verbindung.',
-			cancel: 'Abbrechen', confirm: 'Neu starten',
+			title: t('Router neu starten?'),
+			body: t('Alle Geräte verlieren kurz die Verbindung.'),
+			cancel: t('Abbrechen'), confirm: t('Neu starten'),
 			on_cancel: sheet.close,
 			on_confirm: function() {
 				sheet.close();
-				text_set(status, api.reboot() ? 'Neustart angefordert' : 'Neustart fehlgeschlagen');
+				text_set(status, t(api.reboot() ? 'Neustart angefordert' : 'Neustart fehlgeschlagen'));
 			}
 		}).obj);
 	}
-	button(tile, 40, 133, 240, 47, 'Router neu starten', C_ALERT, open);
+	button(tile, 40, 133, 240, 47, t('Router neu starten'), C_ALERT, open);
 	return { leave: sheet.close, preview: open };
 }
 
 function wps_panel(tile, api, defer) {
+	const t = api.locale.t;
 	let sheet = modal(tile, defer);
 	let status;
 	let bands = [];
@@ -212,16 +217,16 @@ function wps_panel(tile, api, defer) {
 			row.available = value != null;
 			let state = ({ Active: 'Kopplung läuft', Disabled: 'Bereit',
 				'Timed-out': 'Abgelaufen', Overlap: 'Mehrere Geräte erkannt' })[value] ?? 'Nicht verfügbar';
-			text_set(row.label, state);
-			text_set(row.action, row.available ? (row.active ? 'Stoppen' : 'Starten') : '–');
+			text_set(row.label, t(state));
+			text_set(row.action, row.available ? t(row.active ? 'Stoppen' : 'Starten') : '–');
 		}
 	}
 	function change(row) {
 		if (!row.available) return;
 		let start = !row.active;
 		let ok = api.wps_change(row.band, start);
-		text_set(status, !ok ? 'WPS-Befehl fehlgeschlagen' :
-			start ? 'Jetzt WPS am anderen Gerät starten' : 'WPS gestoppt');
+		text_set(status, t(!ok ? 'WPS-Befehl fehlgeschlagen' :
+			start ? 'Jetzt WPS am anderen Gerät starten' : 'WPS gestoppt'));
 		update();
 	}
 	function open() {
@@ -229,11 +234,11 @@ function wps_panel(tile, api, defer) {
 			let overlay = box_new(tile, C_SCREEN, 0);
 			overlay.set({ x: 0, y: 0, w: W, h: H });
 			overlay.clickable(true);
-			header_new(overlay, 'WPS-Kopplung');
+			header_new(overlay, t('WPS-Kopplung'));
 			bands = [];
 			for (let spec in [ { band: '2.4', name: '2,4 GHz' }, { band: '5', name: '5 GHz' } ]) {
 				let y = 46 + length(bands) * 51;
-				label_new(overlay, FONT_SEMI_15, C_TXT, spec.name).set({ x: 18, y });
+				label_new(overlay, FONT_SEMI_15, C_TXT, t(spec.name)).set({ x: 18, y });
 				let label = text_new(overlay, FONT_REG_13, C_TXT_DIM, '');
 				label.obj.set({ x: 18, y: y + 19 });
 				let control = box_new(overlay, C_SURFACE, 9);
@@ -245,7 +250,7 @@ function wps_panel(tile, api, defer) {
 				push(bands, row);
 			}
 			status = centered(overlay, FONT_REG_13, C_TXT_DIM, '', 152);
-			button(overlay, 85, 177, 150, 42, 'Schließen', C_ACTION, sheet.close);
+			button(overlay, 85, 177, 150, 42, t('Schließen'), C_ACTION, sheet.close);
 			return overlay;
 		});
 		update();
@@ -254,17 +259,18 @@ function wps_panel(tile, api, defer) {
 }
 
 function list_page(name, tile, api, defer) {
+	const t = api.locale.t;
 	let wps = name == 'wifi' ? wps_panel(tile, api, defer) : null;
-	let area = list_new(tile, { title: TITLES[name], height: wps ? H - 62 : H - 22 });
+	let area = list_new(tile, { title: t(TITLES[name]), height: wps ? H - 62 : H - 22 });
 	if (wps) button(tile, 10, 181, 300, 42, 'WPS', C_ACTION, wps.open);
-	let rows = rows_new(area, { empty: EMPTY[name], h: 42, large: true, y: 2 });
+	let rows = rows_new(area, { empty: t(EMPTY[name]), h: 42, large: true, y: 2 });
 	let info = name == 'qrcodes' ? centered(tile, FONT_REG_13, C_TXT_DIM, '', 216) : null;
 	let sheet = name == 'qrcodes' ? modal(tile, defer) : null;
 
 	function reveal(net) {
 		let payload = api.qr(net.id);
 		if (!payload) {
-			text_set(info, 'QR-Code für dieses WLAN nicht verfügbar');
+			text_set(info, t('QR-Code für dieses WLAN nicht verfügbar'));
 			return;
 		}
 		sheet.open(function() {
@@ -276,7 +282,7 @@ function list_page(name, tile, api, defer) {
 			let qr = qrplate_new(overlay);
 			qr.obj.set({ x: int((W - PLATE) / 2), y: 42 });
 			qr.set(payload);
-			button(overlay, 85, 182, 150, 42, 'Schließen', C_ACTION, sheet.close);
+			button(overlay, 85, 182, 150, 42, t('Schließen'), C_ACTION, sheet.close);
 			return overlay;
 		});
 	}

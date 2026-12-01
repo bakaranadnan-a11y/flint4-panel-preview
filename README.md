@@ -36,6 +36,7 @@ The gallery shows all 13 touchscreen pages with sample data. The Router page use
 - **System and Router** show CPU, RAM, storage, temperature, LAN IP, public PPPoE IPv4 address, and uptime. Other pages show weather, Wi-Fi, Wi-Fi QR codes, connected devices, interfaces, and ports.
 - **Touchscreen controls** let you adjust brightness, colours, and fonts, start WPS, and reboot the router. You can save colour and font changes directly on their respective pages.
 - **LuCI → System → Display** lets you select pages, set the background and brightness, choose a weather location and idle mode, and set an optional six-digit display PIN.
+- **Display language** under **LuCI → System → Display** switches all 13 touchscreen pages between German and English. The choice is saved, and German is the default. The LuCI Display and WPS settings pages use LuCI's interface language.
 - **Page navigation** uses horizontal swipes. Previous and Next buttons appear when swipe navigation is disabled.
 - **The optional WPS add-on** complements the display button with the `wps24` and `wps5` commands and a LuCI page for checking WPS status and starting or stopping pairing. [WPS add-on](extras/wps/README.md)
 
@@ -45,7 +46,7 @@ The gallery shows all 13 touchscreen pages with sample data. The Router page use
 
 **The ARM64 installation ZIP includes prebuilt program files.** It is for the Flint 4 (GL-BE14000) running **GL.iNet 4.11.0 beta6**, build `r32295+917-c25265953b`, with kernel `6.12.94`. The original GL.iNet display must be running and set to start at boot.
 
-1. **On your computer.** Download `flint4-panel-v0.1.0-preview.2-Flint4-ARM64-Installationspaket.zip` from **Assets**. Extract it to your Downloads folder. It contains a folder named `flint4-panel-install`. [Download on GitHub](https://github.com/bakaranadnan-a11y/flint4-panel-preview/releases/tag/v0.1.0-preview.2)
+1. **On your computer.** Download `flint4-panel-v0.1.0-preview.3-Flint4-ARM64-Installationspaket.zip` from **Assets**. Extract it to your Downloads folder. It contains a folder named `flint4-panel-install`. [Download on GitHub](https://github.com/bakaranadnan-a11y/flint4-panel-preview/releases/tag/v0.1.0-preview.3)
 2. **On your computer.** Connect to the Flint 4 over Wi-Fi or Ethernet. Open Terminal on Mac or Linux, or PowerShell with OpenSSH on Windows. Run the commands one at a time. Replace `192.168.8.1` if your router uses a different address. Enter the router's admin password when prompted. [GL.iNet SSH guide](https://docs.gl-inet.com/router/en/4/tutorials/ssh_log_in_to_the_router/)
 
    ```sh
@@ -65,6 +66,8 @@ The gallery shows all 13 touchscreen pages with sample data. The Router page use
 
 To uninstall, run `flint4-panel-uninstall` over SSH on the Flint 4. This restores the original GL.iNet display, enables it at boot, and keeps any existing or customised display settings. [Build from source](BUILD.md)
 
+To upgrade an installation created by a previous preview installer, run that installation's `flint4-panel-uninstall` command before installing this version.
+
 ## Return to the original GL.iNet display
 
 To switch back on the **touchscreen**, swipe vertically from the top or bottom edge past the middle. If the display PIN is enabled, unlock the live display first. The gesture switches the display for the current session.
@@ -83,7 +86,7 @@ This starts the original GL.iNet display (`gl_screen`) and enables it at boot. R
 
 The live display was tested on a **Flint 4 (GL-BE14000)** with **GL.iNet 4.11.0 beta6**, firmware build `r32295+917-c25265953b`, kernel `6.12.94`, and ARM64. The startup check requires this exact firmware build. Test coverage is limited to this build. WAN rates and the public WAN IP require an active `pppoe-wan` connection.
 
-`v0.1.0-preview.2` packages the tested software in a ZIP with prebuilt ARM64 files. Installation and uninstallation from the extracted ZIP were tested in a local ARM64 environment. [ARM64 build instructions](BUILD.md)
+`v0.1.0-preview.3` includes the prebuilt ARM64 files. Installation and uninstallation from the extracted ZIP were tested in a local ARM64 environment. [ARM64 build instructions](BUILD.md)
 
 ### Hardware test on 27 November 2026
 
@@ -97,6 +100,10 @@ After the display test, the previous live display resumed with its original brig
 - **Installation and reboot.** The installer kept the existing display settings. After a full router reboot, the live display and the gesture service started automatically, and the LuCI interface was available again.
 - **Uninstallation.** The first test left a gesture service link behind. In a repeat test on the same firmware build, the corrected uninstaller removed both the single-digit `K9` link and the two-digit `K09` link. The original GL.iNet display was running again and enabled at boot. The repeat test ran without rebooting the router.
 - **Restoration.** After the repeat test, the previous live display resumed with its original brightness, swipe controls, and startup settings. The display settings matched their original checksum, and the temporary test files were removed.
+
+### Language test on 1 December 2026
+
+The multilingual display ran temporarily on a Flint 4 with the firmware build above. English and German were saved in **LuCI → System → Display** and checked against the saved router configuration. The live display reopened the framebuffer and touch device after each change. A separate render check on the router covered all 13 pages in both languages. The previous display installation, settings, and startup links were restored and verified.
 
 The weather page sends the selected location's coordinates and time zone to Open-Meteo to retrieve weather data. The API provides data under CC BY 4.0, and flint4-panel formats it for the display. Public API access is subject to Open-Meteo's terms. [Weather data from Open-Meteo](https://open-meteo.com/) · [Terms of use](https://open-meteo.com/en/terms)
 

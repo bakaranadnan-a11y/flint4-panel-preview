@@ -45,9 +45,9 @@ export function rate_fmt(bytes) {
 };
 
 /* The UPLINK screen uses decimal megabits at every speed. */
-export function mbit_fmt(bytes) {
+export function mbit_fmt(bytes, decimal) {
 	let megabits = bytes * 8.0 / MB;
 	if (megabits > 0 && megabits < 0.001)
-		return '<0,001';
-	return replace(sprintf(megabits > 0 && megabits < 1 ? '%.3f' : '%.2f', megabits), '.', ',');
+		return replace('<0.001', '.', decimal ?? ',');
+	return replace(sprintf(megabits > 0 && megabits < 1 ? '%.3f' : '%.2f', megabits), '.', decimal ?? ',');
 };
