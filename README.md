@@ -28,7 +28,7 @@ The gallery shows all 13 touchscreen pages with sample data. The Router page use
 
 ### LuCI → System → Display
 
-![LuCI display settings with tabs for display, idle mode, PIN lock, weather, and pages](docs/images/luci-display.jpg)
+![LuCI display settings with tabs for display, idle mode, PIN lock, weather, and pages](docs/images/luci-displaym.png)
 
 ## Features
 
