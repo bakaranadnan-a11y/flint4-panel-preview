@@ -4,7 +4,7 @@
 
 import { qr_payload } from 'wifi-qr';
 import { UPLINK_DEVICE } from 'telemetry';
-import { BACKLIGHT, CONFIG, DEFAULT_PAGES, read_brightness, read_settings } from 'display-settings';
+import { AVAILABLE_PAGES, BACKLIGHT, CONFIG, read_brightness, read_settings, visible_pages } from 'display-settings';
 import { display_locale } from 'display-language';
 
 function textfile(fs, path) {
@@ -231,21 +231,21 @@ export function router_data(fs, ubus, uci, staged_weather) {
 		return object && call(object, start ? 'wps_start' : 'wps_cancel', true) == true;
 	}
 
-	return { pages: settings.pages, city: settings.city, settings, locale, weather, wifi, qr,
+	return { pages: visible_pages(settings), city: settings.city, settings, locale, weather, wifi, qr,
 		clients, interfaces, ports, router, brightness, change_brightness, set_backlight, wps_status, wps_change,
 		reboot: () => call('system', 'reboot', true) == true };
 };
 
 export function demo_data(background, scroll, language) {
 	let settings = read_settings({ get_all: () => ({ background, scroll, language,
-		pages: [ ...DEFAULT_PAGES, 'colours', 'fonts' ] }) });
+		test_pages: '1', pages: AVAILABLE_PAGES }) });
 	const locale = display_locale(settings.language);
 	const t = locale.t;
 	let networks = [ { id: 'demo', label: t('Beispiel-WLAN'), secondary: '5 GHz · WPA2/WPA3', can_join: true },
 		{ id: 'guest', label: t('Beispiel-Gast'), secondary: t('2,4 GHz') + ' · WPA2', can_join: true } ];
 	let percent = 70;
 	let wps = { '2.4': 'Disabled', '5': 'Disabled' };
-	return { pages: settings.pages, city: settings.city, settings, locale, wifi: () => networks,
+	return { pages: visible_pages(settings), city: settings.city, settings, locale, wifi: () => networks,
 		qr: id => {
 			let network = filter(networks, n => n.id == id)[0];
 			return network ? qr_payload({ ssid: network.label, key: 'demo123456', security: 'WPA2' }) : null;

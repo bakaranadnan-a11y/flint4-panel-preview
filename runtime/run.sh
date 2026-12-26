@@ -15,7 +15,7 @@ case "$1" in check|run) ;; *) fail 'Aufruf: run.sh check|run' ;; esac
     fail 'Diese Live-Anzeige ist fuer den Flint 4.'
 [ "$(uname -m)" = aarch64 ] && [ "$(uname -r)" = 6.12.94 ] &&
     [ "$(cat /etc/glversion 2>/dev/null)" = 4.11.0 ] &&
-    grep -Fxq "DISTRIB_REVISION='r32295+917-c25265953b'" /etc/openwrt_release ||
+    grep -Fxq "DISTRIB_REVISION='r32295+946-c25265953b'" /etc/openwrt_release ||
     fail 'Der Firmware-Build passt nicht zu dieser Live-Anzeige.'
 
 bundle=$(CDPATH= cd -P "$(dirname "$0")" && pwd) || fail 'App-Verzeichnis fehlt.'
@@ -41,4 +41,10 @@ if [ "$1" = check ]; then
     exec /usr/bin/ucode -L "$bundle/lib" -L "$bundle/shared" "$bundle/pilot.uc" dienst-pruefen
 fi
 pidof gl_screen >/dev/null 2>&1 && fail 'Der GL.iNet-Displaydienst ist noch aktiv.'
+# Startanimation von GL.iNet beenden (sonst malt sie ueber die Live-Anzeige)
+if pidof screen_boot >/dev/null 2>&1; then
+    killall -USR1 screen_boot 2>/dev/null || :
+    sleep 1
+    killall -KILL screen_boot 2>/dev/null || :
+fi
 exec /usr/bin/ucode -L "$bundle/lib" -L "$bundle/shared" "$bundle/pilot.uc" dienst 270 "$touch"

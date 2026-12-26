@@ -9,7 +9,8 @@ export const SECTION = 'settings';
 export const BACKLIGHT = '/sys/class/backlight/backlight/';
 export const DEFAULT_PAGES = [ 'traffic', 'weather', 'wifi', 'qrcodes', 'clients',
 	'interfaces', 'ports', 'system', 'router', 'brightness', 'reboot' ];
-const AVAILABLE_PAGES = [ ...DEFAULT_PAGES, 'colours', 'fonts' ];
+export const AVAILABLE_PAGES = [ 'traffic', 'traffic_5g', ...slice(DEFAULT_PAGES, 1), 'colours', 'fonts' ];
+export const TEST_PAGES = [ 'touch', 'fonts', 'colours' ];
 export const PATTERNS = [
 	'bg-1-vert-lines', 'bg-2-horiz-lines', 'bg-3-vert-waves', 'bg-4-horiz-waves',
 	'bg-5-diag-steep', 'bg-6-diag-shallow', 'bg-7-diag-waves-steep',
@@ -43,12 +44,8 @@ function city_name(value) {
 }
 
 function selected_pages(values) {
-	let pages = [];
-	for (let name in type(values) == 'array' ? values : [ values ]) {
-		if (index(AVAILABLE_PAGES, name) >= 0 && index(pages, name) < 0)
-			push(pages, name);
-	}
-	return pages;
+	const selected = type(values) == 'array' ? values : [ values ];
+	return filter(AVAILABLE_PAGES, name => index(selected, name) >= 0);
 }
 
 export function read_settings(cursor) {
@@ -65,11 +62,18 @@ export function read_settings(cursor) {
 		city: city_name(cfg.city) ?? 'Berlin',
 		latitude: coordinate(cfg.latitude, 90) ?? '52.52000',
 		longitude: coordinate(cfg.longitude, 180) ?? '13.40500',
+		test_pages: choice(cfg.test_pages, FLAGS) ?? '0',
 		pages: length(pages) ? pages : DEFAULT_PAGES
 	};
 };
 
-export function validate_settings(input, previous) {
+// Diagnostic pages follow the selected pages without changing the saved selection.
+export function visible_pages(settings) {
+	return settings.test_pages != '1' ? settings.pages :
+		[ ...settings.pages, ...filter(TEST_PAGES, name => index(settings.pages, name) < 0) ];
+};
+
+export function validate_settings(input) {
 	if (type(input) != 'object') return null;
 	let pages = selected_pages(input.pages);
 	if (type(input.pages) != 'array' || !length(pages) || length(pages) != length(input.pages))
@@ -85,14 +89,11 @@ export function validate_settings(input, previous) {
 		city: city_name(input.city),
 		latitude: coordinate(input.latitude, 90),
 		longitude: coordinate(input.longitude, 180),
-		pages: filter(previous.pages, name => index(pages, name) >= 0)
+		test_pages: choice(input.test_pages, FLAGS),
+		pages
 	};
 	for (let key in keys(settings)) {
 		if (settings[key] == null) return null;
-	}
-	for (let name in AVAILABLE_PAGES) {
-		if (index(pages, name) >= 0 && index(settings.pages, name) < 0)
-			push(settings.pages, name);
 	}
 	return settings;
 };

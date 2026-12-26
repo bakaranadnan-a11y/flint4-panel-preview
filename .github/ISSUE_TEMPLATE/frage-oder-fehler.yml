@@ -16,12 +16,12 @@ body:
     attributes:
       label: Firmware
       description: Gib die Firmware-Version und, falls bekannt, die Build-Nummer an.
-      placeholder: GL.iNet 4.11.0 beta6
+      placeholder: GL.iNet 4.11.0 beta9
   - type: input
     id: preview-version
     attributes:
-      label: Preview-Version
-      placeholder: v0.1.0-preview.1
+      label: flint4-panel-Version
+      placeholder: v0.1.0-beta.1
   - type: textarea
     id: beschreibung
     attributes:

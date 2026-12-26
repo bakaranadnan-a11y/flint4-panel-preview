@@ -19,6 +19,10 @@ Vantage ist ein LuCI-Theme mit Dashboard von **anothaDev** und diente als gestal
 
 „oli“ stellte im Forum eine LuCI-Displayseite und Skripte für den offiziellen OpenWrt-Snapshot vor und gab damit die Anregung zur LuCI-Seite. Die mitgelieferte LuCI-Implementierung verwendet die eigene RPC-Schnittstelle `flint4.display`.
 
+## Änderung vom 26. Dezember 2026
+
+Die Touch-Testseite ist von `ucode/pages/touch.uc` aus `blogic/glinet-panel-ui` abgeleitet. Die Option `test_pages` folgt demselben Projekt. Der Forenbeitrag von „oli“ gab den Anstoß.
+
 ## Wetterdaten im Betrieb
 
 Wetterdaten von Open-Meteo stehen unter CC BY 4.0. Die Live-Anzeige übersetzt Wettercodes in Texte und Symbole und formatiert Zahlen als Anzeigewerte. [Open-Meteo](https://open-meteo.com/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [Nutzungsbedingungen](https://open-meteo.com/en/terms)

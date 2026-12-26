@@ -7,7 +7,7 @@ USE_PROCD=1
 start_service() {
     [ "$(cat /tmp/sysinfo/board_name 2>/dev/null)" = glinet,gl-be14000 ] || return 1
     [ "$(cat /etc/glversion 2>/dev/null)" = 4.11.0 ] || return 1
-    grep -Fxq "DISTRIB_REVISION='r32295+917-c25265953b'" /etc/openwrt_release || return 1
+    grep -Fxq "DISTRIB_REVISION='r32295+946-c25265953b'" /etc/openwrt_release || return 1
 
     local name event touch
     touch=''

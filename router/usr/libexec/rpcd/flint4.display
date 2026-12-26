@@ -60,20 +60,20 @@ function settings_input(input, current) {
 		return input;
 
 	// LuCI tabs opened before this update submit their entire saved snapshot.
-	// Preserve editor pages added on the router since such a tab was opened.
+	// Preserve additional pages enabled after such a tab was opened.
 	let pages = [ ...input.pages ];
-	for (let name in [ 'colours', 'fonts' ]) {
+	for (let name in [ 'traffic_5g', 'colours', 'fonts' ]) {
 		if (index(current.pages, name) >= 0 && index(pages, name) < 0)
 			push(pages, name);
 	}
-	return { language: current.language, ...input, pages };
+	return { language: current.language, test_pages: current.test_pages, ...input, pages };
 }
 
 function apply_settings(input) {
 	let old_cursor = uci.cursor();
 	let old_values = current_settings(old_cursor);
 	input = settings_input(input, old_values);
-	let values = validate_settings(input, old_values);
+	let values = validate_settings(input);
 	if (!values) return { status: 'invalid' };
 	let old_hash = read_pin_hash(old_cursor);
 	let new_hash = old_hash;

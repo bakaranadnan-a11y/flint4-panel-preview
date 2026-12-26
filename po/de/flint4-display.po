@@ -162,8 +162,11 @@ msgstr "Dezimalzahl mit Punkt, z. B. 13.40500."
 msgid "Select at least one page."
 msgstr "Mindestens eine Seite auswählen."
 
-msgid "UPLINK"
-msgstr "UPLINK"
+msgid "UPLINK (DSL)"
+msgstr "UPLINK (DSL)"
+
+msgid "UPLINK (ZTE 5G)"
+msgstr "UPLINK (ZTE 5G)"
 
 msgid "Wi-Fi / WPS"
 msgstr "WLAN / WPS"
@@ -197,6 +200,12 @@ msgstr "Farben"
 
 msgid "Fonts"
 msgstr "Schrift"
+
+msgid "Diagnostic pages"
+msgstr "Diagnoseseiten"
+
+msgid "Adds the touch, fonts and colours test pages after the enabled pages."
+msgstr "Ergänzt nach den aktivierten Seiten die Testseiten für Touch, Schrift und Farben."
 
 msgid "Display settings saved."
 msgstr "Display-Einstellungen gespeichert."

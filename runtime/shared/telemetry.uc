@@ -20,6 +20,13 @@ function blank_history() {
 	return points;
 }
 
+function uplink_state() {
+	return {
+		device: null, bucket: RATE_BUCKETS[0],
+		rx: blank_history(), tx: blank_history(), peaks: { rx: null, tx: null }
+	};
+}
+
 function percentage(part, total) {
 	if (part == null || total == null || total <= 0)
 		return null;
@@ -28,12 +35,9 @@ function percentage(part, total) {
 
 export function create_sampler(files, bus_call) {
 	const state = {
-		cpu: null, mem: null, flash: null, temp: null,
-		device: null, bucket: RATE_BUCKETS[0],
-		rx: blank_history(), tx: blank_history(), peaks: { rx: null, tx: null }
+		cpu: null, mem: null, flash: null, temp: null, ...uplink_state(), zte: uplink_state()
 	};
-	let previous_wan, previous_cpu;
-	let peak_samples = [];
+	let previous_cpu;
 
 	function read(path) {
 		let text = files.readfile(path);
@@ -89,70 +93,80 @@ export function create_sampler(files, bus_call) {
 		return current != null;
 	}
 
-	function clear_wan_history() {
-		state.rx = blank_history();
-		state.tx = blank_history();
-		peak_samples = [];
-	}
+	function uplink_sampler(metrics, network, expected_device) {
+		const object = 'network.interface.' + network;
+		let previous;
+		let peak_samples = [];
 
-	function update_peaks(now) {
-		let rx = state.rx[-1], tx = state.tx[-1];
-		if (rx != null && tx != null)
-			push(peak_samples, { now, rx, tx });
-		while (length(peak_samples) && peak_samples[0].now < now - PEAK_WINDOW_SECONDS)
-			shift(peak_samples);
-
-		let peak_rx = null, peak_tx = null;
-		for (let sample in peak_samples) {
-			peak_rx = max(peak_rx ?? 0, sample.rx);
-			peak_tx = max(peak_tx ?? 0, sample.tx);
+		function clear_history() {
+			metrics.rx = blank_history();
+			metrics.tx = blank_history();
+			peak_samples = [];
 		}
-		state.peaks = { rx: peak_rx, tx: peak_tx };
-	}
 
-	function read_wan(now) {
-		let status = bus_call('network.interface.wan', 'status');
-		let device = status?.up && (status.l3_device ?? status.device) == UPLINK_DEVICE
-			? UPLINK_DEVICE : null;
-		if (device != state.device) {
-			state.device = device;
-			clear_wan_history();
-			previous_wan = null;
-		}
-		let path = device ? '/sys/class/net/' + device + '/statistics/' : null;
-		let rx = path ? integer_file(path + 'rx_bytes', false) : null;
-		let tx = path ? integer_file(path + 'tx_bytes', false) : null;
-		let current = rx != null && tx != null ? { rx, tx, now } : null;
-		let elapsed = current && previous_wan ? now - previous_wan.now : 0;
-		let reset = current && previous_wan &&
-			(rx < previous_wan.rx || tx < previous_wan.tx);
-		if (reset)
-			clear_wan_history();
-		for (let key in [ 'rx', 'tx' ]) {
-			shift(state[key]);
-			push(state[key], elapsed > 0 && !reset
-				? int((current[key] - previous_wan[key]) / elapsed) : null);
-		}
-		previous_wan = current;
-		update_peaks(now);
+		function update_peaks(now) {
+			let rx = metrics.rx[-1], tx = metrics.tx[-1];
+			if (rx != null && tx != null)
+				push(peak_samples, { now, rx, tx });
+			while (length(peak_samples) && peak_samples[0].now < now - PEAK_WINDOW_SECONDS)
+				shift(peak_samples);
 
-		let peak = 0;
-		for (let value in [ ...state.rx, ...state.tx ])
-			if (value != null && value > peak)
-				peak = value;
-		state.bucket = RATE_BUCKETS[-1];
-		for (let bucket in RATE_BUCKETS)
-			if (peak <= bucket) {
-				state.bucket = bucket;
-				break;
+			let peak_rx = null, peak_tx = null;
+			for (let sample in peak_samples) {
+				peak_rx = max(peak_rx ?? 0, sample.rx);
+				peak_tx = max(peak_tx ?? 0, sample.tx);
 			}
-		return current != null;
+			metrics.peaks = { rx: peak_rx, tx: peak_tx };
+		}
+
+		return function(now) {
+			let status = bus_call(object, 'status');
+			let device = status?.up && (status.l3_device ?? status.device) == expected_device
+				? expected_device : null;
+			if (device != metrics.device) {
+				metrics.device = device;
+				clear_history();
+				previous = null;
+			}
+			let path = device ? '/sys/class/net/' + device + '/statistics/' : null;
+			let rx = path ? integer_file(path + 'rx_bytes', false) : null;
+			let tx = path ? integer_file(path + 'tx_bytes', false) : null;
+			let current = rx != null && tx != null ? { rx, tx, now } : null;
+			let elapsed = current && previous ? now - previous.now : 0;
+			let reset = current && previous && (rx < previous.rx || tx < previous.tx);
+			if (reset)
+				clear_history();
+			for (let key in [ 'rx', 'tx' ]) {
+				shift(metrics[key]);
+				push(metrics[key], elapsed > 0 && !reset
+					? int((current[key] - previous[key]) / elapsed) : null);
+			}
+			previous = current;
+			update_peaks(now);
+
+			let peak = 0;
+			for (let value in [ ...metrics.rx, ...metrics.tx ])
+				if (value != null && value > peak)
+					peak = value;
+			metrics.bucket = RATE_BUCKETS[-1];
+			for (let bucket in RATE_BUCKETS) {
+				if (peak <= bucket) {
+					metrics.bucket = bucket;
+					break;
+				}
+			}
+			return current != null;
+		};
 	}
+
+	const read_dsl = uplink_sampler(state, 'wan', UPLINK_DEVICE);
+	const read_zte = uplink_sampler(state.zte, 'secondwan', 'eth1.3');
 
 	function sample(now) {
-		let wan = read_wan(now);
+		let dsl = read_dsl(now);
+		let zte = read_zte(now);
 		let cpu = read_system();
-		return wan && cpu && state.mem != null && state.flash != null && state.temp != null;
+		return (dsl || zte) && cpu && state.mem != null && state.flash != null && state.temp != null;
 	}
 
 	return { state, sample };

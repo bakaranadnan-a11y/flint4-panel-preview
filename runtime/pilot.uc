@@ -6,7 +6,7 @@ import * as lv from 'lv';
 import { W, H, C_SCREEN, C_SURFACE, C_TXT, C_TXT_DIM, apply_palette } from 'lvgl.theme';
 import { FONT_REG_13, FONT_TNUM_10, apply_font_profile } from 'lvgl.assets';
 import { box_new, label_new, text_new, text_set } from 'lvgl.widget';
-import { CHART_POINTS, monotonic, router_sampler } from 'telemetry';
+import { CHART_POINTS, UPLINK_DEVICE, monotonic, router_sampler } from 'telemetry';
 import { demo_data, router_data } from 'panel-data';
 import { extra_page } from 'extra-pages';
 import { PATTERNS, read_appearance, save_appearance } from 'display-settings';
@@ -14,10 +14,11 @@ import { appearance_options } from 'display-appearance';
 import { idle_display } from 'panel-idle';
 import { panel_lock } from 'panel-lock';
 import { UNLOCK_FILE, read_pin_hash, verify_pin } from 'panel-pin-store';
-import * as traffic from './panel/pages/traffic.uc';
+import { build as build_uplink } from './panel/pages/traffic.uc';
 import * as system_page from './panel/pages/system.uc';
 import * as colours from './panel/pages/colours.uc';
 import * as fonts from './panel/pages/fonts.uc';
+import * as touch from './panel/pages/touch.uc';
 
 const mode = ARGV[0];
 const preview = mode == 'vorschau';
@@ -64,7 +65,13 @@ const demo = {
 	      691000, 1178000, 1405000, 1050000, 899000, 618000, 325000, 450000,
 	      810000, 1050000, 772000, 810000 ]
 };
-demo.peaks = { rx: max(...demo.rx), tx: max(...demo.tx) };
+demo.zte = {
+	bucket: 12500000,
+	rx: map(demo.rx, (_, i) => demo.rx[(i + 9) % CHART_POINTS] * 2),
+	tx: map(demo.tx, (_, i) => demo.tx[CHART_POINTS - 1 - i] * 3)
+};
+for (let link in [ demo, demo.zte ])
+	link.peaks = { rx: max(...link.rx), tx: max(...link.tx) };
 const values = preview ? demo : telemetry.state;
 const api = preview ? demo_data(ARGV[3], ARGV[4], ARGV[8]) : router_data(require('fs'), require('ubus'),
 	require('uci'), checking_pages ? ARGV[1] : null);
@@ -93,7 +100,12 @@ if (int(settings.background) > 0) {
 const deferred = [];
 function defer(fn) { push(deferred, fn); }
 const caption = preview ? t('TESTDATEN') : 'LIVE';
-const built_in = { traffic, system: system_page, colours, fonts };
+const touch_point = preview ? () => ({ x: 236, y: 72, pressed: true }) : () => lv.touch_point();
+const built_in = {
+	traffic: { build: (tile, ctx) => build_uplink(tile, ctx, UPLINK_DEVICE, ctx.state) },
+	traffic_5g: { build: (tile, ctx) => build_uplink(tile, ctx, 'ZTE 5G', ctx.state.zte) },
+	system: system_page, colours, fonts, touch
+};
 let pager, tiles, metrics, pages, legend;
 let active = -1;
 let page_due = 0;
@@ -177,13 +189,13 @@ build_pages = function(position) {
 		if (page) {
 			let controls = page.build(tiles[i], {
 				state: values, points: CHART_POINTS, background: settings.background,
-				appearance, locale: api.locale, save_appearance: change_appearance
-			});
-			if (page.update) {
-				page.update();
-				push(metrics, page);
+				appearance, locale: api.locale, save_appearance: change_appearance, touch_point
+			}) ?? page;
+			if (controls.update) {
+				controls.update();
+				push(metrics, controls);
 			}
-			push(pages, controls ?? page);
+			push(pages, controls);
 		} else {
 			push(pages, extra_page(name, tiles[i], api, defer));
 		}
@@ -304,7 +316,7 @@ while (!exiting && ((now = monotonic()) - start < 15 || daemon)) {
 	idle?.tick(now, pressed);
 	if (now >= page_due && !pressed && !idle?.active() && !guard?.visible()) {
 		let name = views[active];
-		if (name != 'traffic' && name != 'system')
+		if (name != 'traffic' && name != 'traffic_5g' && name != 'system')
 			pages[active]?.update?.();
 		page_due = now + (name == 'router' ? 1 : 5);
 	}

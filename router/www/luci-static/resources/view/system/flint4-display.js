@@ -148,7 +148,8 @@ return view.extend({
 
 		o = section.taboption('pages', PageSelection, 'pages', _('Enabled pages'),
 			_('Select at least one page.'));
-		o.value('traffic', _('UPLINK'));
+		o.value('traffic', _('UPLINK (DSL)'));
+		o.value('traffic_5g', _('UPLINK (ZTE 5G)'));
 		o.value('weather', _('Weather'));
 		o.value('wifi', _('Wi-Fi / WPS'));
 		o.value('qrcodes', _('Wi-Fi QR codes'));
@@ -161,6 +162,10 @@ return view.extend({
 		o.value('reboot', _('Router reboot'));
 		o.value('colours', _('Colours'));
 		o.value('fonts', _('Fonts'));
+		o.rmempty = false;
+
+		o = section.taboption('pages', form.Flag, 'test_pages', _('Diagnostic pages'),
+			_('Adds the touch, fonts and colours test pages after the enabled pages.'));
 		o.rmempty = false;
 
 		return map.render();

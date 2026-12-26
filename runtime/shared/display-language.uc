@@ -110,6 +110,9 @@ const TRANSLATIONS = {
 		'Bitte erneut versuchen': 'Please try again',
 		'Speichern fehlgeschlagen': 'Could not save',
 
+		'Touch-Test': 'Touch test',
+		'Ecken antippen und Werte vergleichen': 'Tap the corners and compare the values',
+
 		'Display gesperrt': 'Display locked',
 		'Sechsstellige PIN eingeben': 'Enter the six-digit PIN',
 		'Erneut versuchen in %d s': 'Try again in %d s',

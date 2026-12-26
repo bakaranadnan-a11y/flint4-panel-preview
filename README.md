@@ -8,7 +8,7 @@ An alternative touchscreen interface for the GL.iNet Flint 4 (GL-BE14000) runnin
 
 ## Screenshots
 
-The gallery shows all 13 touchscreen pages with sample data. The Router page uses IP addresses reserved for documentation.
+The gallery shows the 13 standard touchscreen pages, the optional 5G page, and the diagnostic touch page with sample data. The Router page uses IP addresses reserved for documentation.
 
 | UPLINK | Weather |
 | --- | --- |
@@ -23,8 +23,10 @@ The gallery shows all 13 touchscreen pages with sample data. The Router page use
 | ![Router page with LAN IP, WAN IP, and uptime](docs/images/router.png) | ![Brightness controls with minus and plus buttons](docs/images/brightness.png) |
 | **Reboot** | **Colours** |
 | ![Reboot page with a reboot button](docs/images/reboot.png) | ![Colour selection with a palette preview and Save button](docs/images/colours.png) |
-| **Fonts** | |
-| ![Font selection with a preview and Save button](docs/images/fonts.png) | |
+| **Fonts** | **UPLINK (ZTE 5G), optional** |
+| ![Font selection with a preview and Save button](docs/images/fonts.png) | ![Second UPLINK page for a 5G connection](docs/images/uplink-5g.png) |
+| **Touch test, diagnostic** | |
+| ![Touch test with live coordinates and a marker](docs/images/touch.png) | |
 
 ### LuCI → System → Display
 
@@ -32,11 +34,13 @@ The gallery shows all 13 touchscreen pages with sample data. The Router page use
 
 ## Features
 
-- **UPLINK** shows download and upload rates on `pppoe-wan` in Mbit/s, along with the last five minutes of traffic history and peak rates.
+- **UPLINK (DSL)** shows live download and upload in Mbit/s, traffic charts and rolling five-minute peaks for `pppoe-wan`. Enable **UPLINK (ZTE 5G)** under **LuCI → System → Display → Pages** for the same charts and independent peaks on `secondwan` (`eth1.3`). It appears directly after DSL when both pages are enabled.
 - **System and Router** show CPU, RAM, storage, temperature, LAN IP, public PPPoE IPv4 address, and uptime. Other pages show weather, Wi-Fi, Wi-Fi QR codes, connected devices, interfaces, and ports.
 - **Touchscreen controls** let you adjust brightness, colours, and fonts, start WPS, and reboot the router. You can save colour and font changes directly on their respective pages.
 - **LuCI → System → Display** lets you select pages, set the background and brightness, choose a weather location and idle mode, and set an optional six-digit display PIN.
-- **Display language** under **LuCI → System → Display** switches all 13 touchscreen pages between German and English. The choice is saved, and German is the default. The LuCI Display and WPS settings pages use LuCI's interface language.
+- **Display PIN** protects the live display at startup and after the idle timeout. Only a salted SHA-512 hash is saved (`option pin_hash`), never the PIN itself. Five incorrect entries block input for 30 seconds.
+- **Diagnostic pages** are off by default. Enable them under **LuCI → System → Display → Pages** (`option test_pages '1'`) to add the `touch`, `fonts`, and `colours` pages after your selected pages. The touch page shows live coordinates and a marker under your finger. Pages that are already selected are not repeated.
+- **Display language** under **LuCI → System → Display** switches all touchscreen pages between German and English. The choice is saved, and German is the default. The LuCI Display and WPS settings pages use LuCI's interface language.
 - **Page navigation** uses horizontal swipes. Previous and Next buttons appear when swipe navigation is disabled.
 - **The optional WPS add-on** complements the display button with the `wps24` and `wps5` commands and a LuCI page for checking WPS status and starting or stopping pairing. [WPS add-on](extras/wps/README.md)
 
@@ -44,9 +48,9 @@ The gallery shows all 13 touchscreen pages with sample data. The Router page use
 
 ## Installation and uninstallation
 
-**The ARM64 installation ZIP includes prebuilt program files.** It is for the Flint 4 (GL-BE14000) running **GL.iNet 4.11.0 beta6**, build `r32295+917-c25265953b`, with kernel `6.12.94`. The original GL.iNet display must be running and set to start at boot.
+**The ARM64 installation ZIP includes prebuilt program files.** It is for the Flint 4 (GL-BE14000) running **GL.iNet 4.11.0 beta9**, build `r32295+946-c25265953b`, with kernel `6.12.94`. For beta6, use [v0.1.0-preview.3](https://github.com/bakaranadnan-a11y/flint4-panel-preview/releases/tag/v0.1.0-preview.3). The original GL.iNet display must be running and set to start at boot.
 
-1. **On your computer.** Download `flint4-panel-v0.1.0-preview.3-Flint4-ARM64-Installationspaket.zip` from **Assets**. Extract it to your Downloads folder. It contains a folder named `flint4-panel-install`. [Download on GitHub](https://github.com/bakaranadnan-a11y/flint4-panel-preview/releases/tag/v0.1.0-preview.3)
+1. **On your computer.** Download `flint4-panel-v0.1.0-beta.1-Flint4-ARM64-Installationspaket.zip` from **Assets**. Extract it to your Downloads folder. It contains a folder named `flint4-panel-install`. [Download on GitHub](https://github.com/bakaranadnan-a11y/flint4-panel-preview/releases/tag/v0.1.0-beta.1)
 2. **On your computer.** Connect to the Flint 4 over Wi-Fi or Ethernet. Open Terminal on Mac or Linux, or PowerShell with OpenSSH on Windows. Run the commands one at a time. Replace `192.168.8.1` if your router uses a different address. Enter the router's admin password when prompted. [GL.iNet SSH guide](https://docs.gl-inet.com/router/en/4/tutorials/ssh_log_in_to_the_router/)
 
    ```sh
@@ -84,9 +88,15 @@ This starts the original GL.iNet display (`gl_screen`) and enables it at boot. R
 
 ## Tested firmware and hardware
 
-The live display was tested on a **Flint 4 (GL-BE14000)** with **GL.iNet 4.11.0 beta6**, firmware build `r32295+917-c25265953b`, kernel `6.12.94`, and ARM64. The startup check requires this exact firmware build. Test coverage is limited to this build. WAN rates and the public WAN IP require an active `pppoe-wan` connection.
+The live display was tested on a **Flint 4 (GL-BE14000)** with **GL.iNet 4.11.0 beta9**, firmware build `r32295+946-c25265953b`, kernel `6.12.94`, and ARM64. The startup check requires this exact firmware build. Beta8 has the same build number, so the check also accepts it, but this release was not tested on it. DSL rates and the Router page's public WAN IP require an active `pppoe-wan` connection.
 
-`v0.1.0-preview.3` includes the prebuilt ARM64 files. Installation and uninstallation from the extracted ZIP were tested in a local ARM64 environment. [ARM64 build instructions](BUILD.md)
+`v0.1.0-beta.1` includes the same prebuilt ARM64 files as `v0.1.0-preview.3`. The installer is unchanged and was tested for this release in a simulated router environment. The new ZIP has not yet been installed from scratch on a router running beta9. [ARM64 build instructions](BUILD.md)
+
+### Beta9 test on 26 December 2026
+
+The program files in this release run on a Flint 4 with GL.iNet 4.11.0 beta9. The live display and the gesture service were running and enabled at boot. The diagnostic pages were switched on and saved in **LuCI → System → Display**. The files were updated in place over an existing installation.
+
+The tests below were run with earlier previews on beta6, build `r32295+917-c25265953b`.
 
 ### Hardware test on 27 November 2026
 
@@ -103,7 +113,7 @@ After the display test, the previous live display resumed with its original brig
 
 ### Language test on 1 December 2026
 
-The multilingual display ran temporarily on a Flint 4 with the firmware build above. English and German were saved in **LuCI → System → Display** and checked against the saved router configuration. The live display reopened the framebuffer and touch device after each change. A separate render check on the router covered all 13 pages in both languages. The previous display installation, settings, and startup links were restored and verified.
+The multilingual display ran temporarily on a Flint 4 with the beta6 build. English and German were saved in **LuCI → System → Display** and checked against the saved router configuration. The live display reopened the framebuffer and touch device after each change. A separate render check on the router covered all 13 pages in both languages. The previous display installation, settings, and startup links were restored and verified.
 
 The weather page sends the selected location's coordinates and time zone to Open-Meteo to retrieve weather data. The API provides data under CC BY 4.0, and flint4-panel formats it for the display. Public API access is subject to Open-Meteo's terms. [Weather data from Open-Meteo](https://open-meteo.com/) · [Terms of use](https://open-meteo.com/en/terms)
 
