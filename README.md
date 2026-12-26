@@ -38,6 +38,14 @@ The gallery shows the 13 standard touchscreen pages, the optional 5G page, and t
 
 ![Idle tab with idle behaviour, timeout, and clock format](docs/images/luci-idle.png)
 
+**PIN lock**
+
+![PIN lock tab with the current status and PIN management](docs/images/luci-pin.png)
+
+**Weather**
+
+![Weather tab with location name and coordinates, filled with sample values](docs/images/luci-weather.png)
+
 **Pages**
 
 ![Pages tab with all touchscreen pages and the diagnostic pages option](docs/images/luci-pages.png)
