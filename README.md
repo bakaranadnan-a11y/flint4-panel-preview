@@ -30,7 +30,17 @@ The gallery shows the 13 standard touchscreen pages, the optional 5G page, and t
 
 ### LuCI → System → Display
 
-![LuCI display settings with tabs for display, idle mode, PIN lock, weather, and pages](docs/images/luci-displaym.png)
+**Screen**
+
+![Screen tab with brightness, display language, background, and swipe settings](docs/images/luci-displaym.png)
+
+**Idle**
+
+![Idle tab with idle behaviour, timeout, and clock format](docs/images/luci-idle.png)
+
+**Pages**
+
+![Pages tab with all touchscreen pages and the diagnostic pages option](docs/images/luci-pages.png)
 
 ## Features
 
